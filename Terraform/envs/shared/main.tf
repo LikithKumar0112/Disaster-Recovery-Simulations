@@ -130,3 +130,31 @@ resource "aws_iam_role_policy" "deploy" {
     ]
   })
 }
+
+# Cost guardrails (assignment pack 0.2): monthly account-wide budgets.
+# Each alerts at 80% of actual spend and at 100% of forecasted spend.
+resource "aws_budgets_budget" "lab_guardrail" {
+  for_each = toset([for l in var.budget_limits_usd : tostring(l)])
+
+  name         = "${var.project}-lab-budget-usd-${each.key}"
+  budget_type  = "COST"
+  limit_amount = each.key
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_alert_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = [var.budget_alert_email]
+  }
+}
