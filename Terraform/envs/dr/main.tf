@@ -68,6 +68,8 @@ module "ecs" {
   private_app_subnet_ids = module.network.private_app_subnet_ids
   subnet_ids             = module.network.public_subnet_ids
   assign_public_ip       = true
+  # ECS Exec is used to validate restored databases from inside the VPC.
+  enable_execute_command = true
   target_group_arn       = module.alb.target_group_arn
   listener_arn           = module.alb.listener_arn
   app_image              = "${aws_ecr_repository.dr.repository_url}:dr"

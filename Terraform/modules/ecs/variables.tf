@@ -113,3 +113,9 @@ variable "assign_public_ip" {
   type        = bool
   default     = false
 }
+
+variable "enable_execute_command" {
+  description = "Enable ECS Exec on the service (interactive shell into tasks for break-glass/DR validation). Also grants the task role the required ssmmessages permissions."
+  type        = bool
+  default     = false
+}

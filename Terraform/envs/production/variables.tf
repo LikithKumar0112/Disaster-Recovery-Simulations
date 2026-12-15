@@ -105,6 +105,14 @@ variable "alert_email" {
   type        = string
 }
 
+variable "db_identifier" {
+  description = "RDS instance identifier"
+  type        = string
+  default     = null
+}
 
-
-
+variable "db_apply_immediately" {
+  description = "Apply RDS modifications immediately (true) or in the maintenance window (false)"
+  type        = bool
+  default     = false
+}

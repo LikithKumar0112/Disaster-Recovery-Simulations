@@ -100,6 +100,30 @@ resource "aws_iam_role" "task" {
   })
 }
 
+# ECS Exec (aws ecs execute-command) needs the SSM message channels on the
+# task role. Only created when enable_execute_command = true.
+resource "aws_iam_role_policy" "task_ecs_exec" {
+  count = var.enable_execute_command ? 1 : 0
+  name  = "${local.name_prefix}-ecs-task-exec"
+  role  = aws_iam_role.task.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ssmmessages:CreateControlChannel",
+          "ssmmessages:CreateDataChannel",
+          "ssmmessages:OpenControlChannel",
+          "ssmmessages:OpenDataChannel"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
 #task defination
 
 resource "aws_ecs_task_definition" "app" {
@@ -161,6 +185,8 @@ resource "aws_ecs_service" "app" {
   task_definition = aws_ecs_task_definition.app.arn
   desired_count   = var.desired_count
   launch_type     = "FARGATE"
+
+  enable_execute_command = var.enable_execute_command
 
   network_configuration {
     subnets = length(var.subnet_ids) > 0 ? (

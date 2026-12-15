@@ -28,6 +28,9 @@ resource "aws_db_parameter_group" "this" {
   parameter {
     name  = "rds.force_ssl"
     value = "1"
+    # Matches what AWS reports for this engine-default parameter; avoids a
+    # perpetual immediate <-> pending-reboot diff. Value is unchanged.
+    apply_method = "pending-reboot"
   }
 
   tags = {
@@ -38,7 +41,7 @@ resource "aws_db_parameter_group" "this" {
 }
 
 resource "aws_db_instance" "this" {
-  identifier                  = "${local.name_prefix}-db"
+  identifier                  = coalesce(var.db_identifier, "${local.name_prefix}-db")
   engine                      = "postgres"
   engine_version              = var.engine_version
   instance_class              = var.instance_class
@@ -61,6 +64,7 @@ resource "aws_db_instance" "this" {
   skip_final_snapshot         = var.skip_final_snapshot
   final_snapshot_identifier   = var.skip_final_snapshot ? null : "${local.name_prefix}-final-snapshot"
   copy_tags_to_snapshot       = true
+  apply_immediately           = var.apply_immediately
 
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
   performance_insights_enabled    = true

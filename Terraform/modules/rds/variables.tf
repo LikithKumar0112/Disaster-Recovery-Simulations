@@ -92,4 +92,14 @@ variable "skip_final_snapshot" {
   default     = false
 }
 
+variable "db_identifier" {
+  description = "Existing or new RDS instance identifier"
+  type        = string
+  default     = null
+}
 
+variable "apply_immediately" {
+  description = "Apply modifications immediately instead of in the next maintenance window. Keep false except for deliberate, approved changes."
+  type        = bool
+  default     = false
+}

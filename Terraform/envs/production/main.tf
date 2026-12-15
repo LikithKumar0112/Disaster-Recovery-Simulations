@@ -6,6 +6,7 @@ module "network" {
   environment        = var.environment
   vpc_cidr           = var.vpc_cidr
   single_nat_gateway = var.single_nat_gateway
+  enable_nat_gateway = false
 }
 
 module "security" {
@@ -39,6 +40,8 @@ module "rds" {
   backup_retention_days = var.db_backup_retention_days
   deletion_protection   = var.db_deletion_protection
   skip_final_snapshot   = var.db_skip_final_snapshot
+  db_identifier         = var.db_identifier
+  apply_immediately     = var.db_apply_immediately
 }
 
 module "ecs" {
@@ -47,21 +50,26 @@ module "ecs" {
   environment            = var.environment
   region                 = var.aws_region
   private_app_subnet_ids = module.network.private_app_subnet_ids
-  target_group_arn       = module.alb.target_group_arn
-  listener_arn           = module.alb.listener_arn
-  app_image              = var.app_image
-  app_port               = var.app_port
-  app_security_group_id  = module.security.app_sg_id
-  desired_count          = var.desired_count
-  min_capacity           = var.min_capacity
-  max_capacity           = var.max_capacity
-  task_cpu               = "256"
-  task_memory            = "512"
-  log_retention_in_days  = var.log_retention_days
-  db_address             = module.rds.db_address
-  db_port                = module.rds.db_port
-  db_name                = module.rds.db_name
-  db_secret_arn          = module.rds.master_user_secret_arn
+  # Lab cost decision: NAT Gateways are disabled, so tasks run in public subnets
+  # with public IPs to reach ECR / Secrets Manager / CloudWatch Logs.
+  # Inbound is still restricted to the ALB SG (see modules/security app_from_alb).
+  subnet_ids            = module.network.public_subnet_ids
+  assign_public_ip      = true
+  target_group_arn      = module.alb.target_group_arn
+  listener_arn          = module.alb.listener_arn
+  app_image             = var.app_image
+  app_port              = var.app_port
+  app_security_group_id = module.security.app_sg_id
+  desired_count         = var.desired_count
+  min_capacity          = var.min_capacity
+  max_capacity          = var.max_capacity
+  task_cpu              = "256"
+  task_memory           = "512"
+  log_retention_in_days = var.log_retention_days
+  db_address            = module.rds.db_address
+  db_port               = module.rds.db_port
+  db_name               = module.rds.db_name
+  db_secret_arn         = module.rds.master_user_secret_arn
 }
 
 module "monitoring" {
