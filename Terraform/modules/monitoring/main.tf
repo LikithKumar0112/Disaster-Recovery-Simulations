@@ -87,7 +87,7 @@ resource "aws_cloudwatch_metric_alarm" "unhealthy_targets" {
   alarm_name  = "${local.name_prefix}-unhealthy-targets"
   namespace   = "AWS/ApplicationELB"
   metric_name = "UnhealthyHostCount"
-  statistic = "Maximum"
+  statistic   = "Maximum"
   dimensions = {
     LoadBalancer = var.alb_arn_suffix
     TargetGroup  = var.target_group_arn_suffix

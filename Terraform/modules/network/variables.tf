@@ -36,3 +36,9 @@ variable "flow_logs_retention_in_days" {
   type        = number
   default     = 30
 }
+
+variable "enable_nat_gateway" {
+  description = "Whether to create NAT gateways"
+  type        = bool
+  default     = true
+}

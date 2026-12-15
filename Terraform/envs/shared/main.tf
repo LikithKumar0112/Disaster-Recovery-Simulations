@@ -119,7 +119,7 @@ resource "aws_iam_role_policy" "deploy" {
           "ecs:UpdateService",
           "ecs:DescribeServices",
         ]
-        Resource = "*" 
+        Resource = "*"
       },
       {
         Sid      = "PassEcsRoles"

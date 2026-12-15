@@ -94,9 +94,14 @@ resource "aws_subnet" "private_db" {
 
 #NAT Gateway
 
+# NAT Gateway - optional
+
 resource "aws_eip" "nat" {
-  for_each = var.single_nat_gateway ? toset(["shared"]) : toset(local.azs)
-  domain   = "vpc"
+  for_each = var.enable_nat_gateway ? (
+    var.single_nat_gateway ? toset(["shared"]) : toset(local.azs)
+  ) : toset([])
+
+  domain = "vpc"
 
   tags = {
     Name        = "${local.name_prefix}-nat-${each.key}"
@@ -106,9 +111,14 @@ resource "aws_eip" "nat" {
 }
 
 resource "aws_nat_gateway" "this" {
-  for_each      = var.single_nat_gateway ? toset(["shared"]) : toset(local.azs)
+  for_each = var.enable_nat_gateway ? (
+    var.single_nat_gateway ? toset(["shared"]) : toset(local.azs)
+  ) : toset([])
+
   allocation_id = aws_eip.nat[each.key].id
-  subnet_id     = var.single_nat_gateway ? values(aws_subnet.public)[0].id : aws_subnet.public[each.key].id
+  subnet_id = var.single_nat_gateway ? (
+    values(aws_subnet.public)[0].id
+  ) : aws_subnet.public[each.key].id
 
   tags = {
     Name        = "${local.name_prefix}-nat-${each.key}"
@@ -118,6 +128,7 @@ resource "aws_nat_gateway" "this" {
 
   depends_on = [aws_internet_gateway.this]
 }
+
 #route tablkes
 
 resource "aws_route_table" "public" {
@@ -157,11 +168,14 @@ resource "aws_route_table" "private" {
 }
 
 resource "aws_route" "private_nat" {
-  for_each = aws_route_table.private
+  for_each = var.enable_nat_gateway ? aws_route_table.private : {}
 
   route_table_id         = each.value.id
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = var.single_nat_gateway ? aws_nat_gateway.this["shared"].id : aws_nat_gateway.this[each.key].id
+
+  nat_gateway_id = var.single_nat_gateway ? (
+    aws_nat_gateway.this["shared"].id
+  ) : aws_nat_gateway.this[each.key].id
 }
 
 resource "aws_route_table_association" "private_app" {

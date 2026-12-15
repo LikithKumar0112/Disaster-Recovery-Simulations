@@ -1,0 +1,27 @@
+project     = "octabyte"
+environment = "dr"
+owner       = "Likith Kumar"
+
+aws_region = "ap-southeast-1"
+vpc_cidr   = "10.30.0.0/16"
+
+single_nat_gateway = true
+
+app_port  = 8000
+app_image = "REPLACE_WITH_SINGAPORE_ECR_IMAGE_URI"
+
+desired_count = 1
+min_capacity  = 1
+max_capacity  = 2
+
+log_retention_days = 7
+
+enable_deletion_protection = false
+
+db_instance_class        = "db.t3.micro"
+db_multi_az              = false
+db_backup_retention_days = 1
+db_deletion_protection   = false
+db_skip_final_snapshot   = true
+
+alert_email = "Kumar452k@gmail.com"

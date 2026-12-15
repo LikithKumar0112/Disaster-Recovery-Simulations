@@ -101,3 +101,15 @@ variable "app_security_group_id" {
   description = "The security group ID for the ECS service"
   type        = string
 }
+
+variable "subnet_ids" {
+  description = "Subnets used by ECS tasks"
+  type        = list(string)
+  default     = []
+}
+
+variable "assign_public_ip" {
+  description = "Whether ECS tasks receive public IP addresses"
+  type        = bool
+  default     = false
+}

@@ -163,9 +163,12 @@ resource "aws_ecs_service" "app" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = var.private_app_subnet_ids
+    subnets = length(var.subnet_ids) > 0 ? (
+      var.subnet_ids
+    ) : var.private_app_subnet_ids
+
     security_groups  = [var.app_security_group_id]
-    assign_public_ip = false
+    assign_public_ip = var.assign_public_ip
   }
 
   load_balancer {
