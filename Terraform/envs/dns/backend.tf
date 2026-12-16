@@ -1,11 +1,11 @@
 terraform {
-  # Deliberately in ap-south-1, like every other backend in this lab
-  # (assignment pack 2.0). This is a known Scenario 1.1 trap: if Mumbai is
-  # unavailable, this state cannot be read or locked. Fixed in Scenario 1.3.
+  # In the DR region (ap-southeast-1) so DR and DNS can be planned and applied
+  # while Mumbai is down (SIM-1.1 finding, fixed in SIM-1.3). The bucket itself
+  # is managed in envs/shared. Production state stays in ap-south-1.
   backend "s3" {
-    bucket       = "octabyte-tfstate"
+    bucket       = "octabyte-tfstate-apse1-897545289989"
     key          = "dns/terraform.tfstate"
-    region       = "ap-south-1"
+    region       = "ap-southeast-1"
     encrypt      = true
     use_lockfile = true
   }

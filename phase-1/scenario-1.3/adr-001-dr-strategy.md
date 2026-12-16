@@ -69,3 +69,32 @@ Accepted trade-offs:
 
 Cheaper (≈ $2/month) and simpler, but recovery is still a restore (≈ 13 min measured in 1.1) and RPO depends on
 how often transaction logs are copied. Kept as a fallback idea, not chosen.
+
+## Implementation note: Terraform state and locking (done 2026-12-16)
+
+| Root module | State bucket | Region |
+|---|---|---|
+| `envs/production` | `octabyte-tfstate` | ap-south-1 |
+| `envs/shared` (IAM, budgets, the DR state bucket) | `octabyte-tfstate` | ap-south-1 |
+| `envs/dr` | `octabyte-tfstate-apse1-897545289989` | ap-southeast-1 |
+| `envs/dns` | `octabyte-tfstate-apse1-897545289989` | ap-southeast-1 |
+
+- DNS state sits with DR: during a Mumbai outage the DR side is the one that must still be able to change DNS.
+  (With Route 53 failover routing, no DNS apply should be needed during a failover at all.)
+- Old Mumbai copies are renamed `…STALE-…-do-not-use` (versioned, recoverable), not deleted.
+- The Singapore bucket was created by hand during SIM-1.1; it is now imported into `envs/shared` with
+  `prevent_destroy`, versioning, encryption, public-access block and a 90-day expiry for old state versions.
+
+**Locking: S3 native (`use_lockfile`) vs DynamoDB.** Chosen: `use_lockfile`.
+- DynamoDB locking needs a table, and that table is a regional dependency of its own: a Mumbai lock table
+  would have blocked the DR state exactly like the Mumbai bucket did. Using it correctly means one table per
+  region, and one more thing to replicate, secure and pay for.
+- `use_lockfile` writes a `.tflock` object next to the state with an S3 conditional write, so the lock is
+  always in the same bucket (and region) as the state it protects. Fewer moving parts.
+- DynamoDB-based locking is deprecated in recent Terraform versions; `use_lockfile` needs Terraform ≥ 1.10.
+
+**Provider aliases vs separate root modules: separate roots (kept).** Each region can be planned and applied
+on its own, the blast radius of an apply is one region, and a broken primary can't block a DR apply. Values
+that cross regions (e.g. the source DB ARN for the replica, both ALB names for DNS) are passed as variables
+rather than read with `terraform_remote_state`, which would make DR depend on Mumbai's state again. Provider
+aliases are used only where one resource needs two regions (the DR state bucket in `envs/shared`).
