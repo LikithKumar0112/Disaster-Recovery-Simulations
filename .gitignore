@@ -33,3 +33,6 @@ venv/
 # Editor swap files and tool console output (duplicates of the CSV evidence)
 *.swp
 *.stdout
+
+# Local-only variable values (e.g. alert emails)
+*.auto.tfvars

@@ -24,7 +24,5 @@ enable_deletion_protection = false
 
 db_identifier = "octabyte-production-db-restored"
 
-alert_email = "likith04kumar@gmail.com"
-
 # true only for an approved RDS change that can't wait for the maintenance window.
 db_apply_immediately = false

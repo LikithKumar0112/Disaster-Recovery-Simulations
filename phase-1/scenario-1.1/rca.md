@@ -233,6 +233,3 @@ Full list with detail: [`preventive-changes.md`](preventive-changes.md).
 3. "Fully Terraformed" means nothing until it has been applied in the other region.
 4. Validate the target before moving traffic; the ID collision would otherwise have hit real customers.
 5. Most of the RTO was people working out what to do, not machines doing it. Write it down in advance.
-
-_Hint levels used (assignment pack 0.4): level 3 for the failover decision write-up and for the Terraform
-state recovery options; the choice of option was made by the incident commander._

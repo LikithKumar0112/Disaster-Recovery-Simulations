@@ -23,8 +23,6 @@ db_backup_retention_days = 7
 db_deletion_protection   = false
 db_skip_final_snapshot   = true
 
-alert_email = "Kumar452k@gmail.com"
-
 # false = network only (pilot light), true = app tier running (warm standby).
 dr_app_stack_enabled = true
 

@@ -29,8 +29,9 @@ variable "budget_limits_usd" {
 }
 
 variable "budget_alert_email" {
-  description = "Email address that receives budget alerts"
+  description = "Email address that receives budget alerts. Kept out of Git: set it in a local *.auto.tfvars file (gitignored) or via TF_VAR_budget_alert_email."
   type        = string
+  sensitive   = true
 }
 
 variable "responder_trusted_role_arns" {

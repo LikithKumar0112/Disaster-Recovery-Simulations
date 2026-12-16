@@ -15,4 +15,3 @@ max_capacity             = 4
 log_retention_days       = 7
 db_instance_class        = "db.t4g.micro"
 db_backup_retention_days = 0
-alert_email              = "likith04kumar@gmail.com"

@@ -96,8 +96,9 @@ variable "db_skip_final_snapshot" {
 }
 
 variable "alert_email" {
-  description = "The email address to receive alerts"
+  description = "The email address to receive alerts. Kept out of Git: set it in a local *.auto.tfvars file (gitignored) or via TF_VAR_alert_email."
   type        = string
+  sensitive   = true
 }
 
 variable "dr_app_stack_enabled" {

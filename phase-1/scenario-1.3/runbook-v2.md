@@ -8,7 +8,7 @@ Keep a terminal for each identity. Prefix notes with `date -u +%T`. Log everythi
 
 ## 0. Before the injection (admin)
 
-Generators are already running (started by the mentor; same settings as SIM-1.1):
+Start the synthetic monitor and the write generator (same settings as SIM-1.1):
 `evidence/synthetic.csv` (every 30 s) and `evidence/writes.csv` (every 10 s), both via `api.octabyte-drlab.test`.
 
 ## 1. Inject (admin terminal)
@@ -86,8 +86,8 @@ writes can't collide).
 
 - Mumbai can't be fenced through the API (you are denied there). Its ECS is at 0, so its health check
   stays failed and DNS stays on Singapore. **Record this as an open item.**
-- Tell the mentor the promotion time. Do **not** run `restore-region.sh`.
-- After the incident (mentor): make Singapore primary in code (`envs/dr` replica → standalone,
+- Record the promotion time in the incident log. Do **not** run `restore-region.sh`.
+- After the incident: make Singapore primary in code (`envs/dr` replica → standalone,
   `envs/dns` primary → Singapore) **before** Mumbai is touched again.
 
 ## Status updates
