@@ -29,3 +29,7 @@ __pycache__/
 
 # Python virtualenvs (any name)
 venv/
+
+# Editor swap files and tool console output (duplicates of the CSV evidence)
+*.swp
+*.stdout

@@ -23,8 +23,8 @@ Rule: every action is preceded by a written HYPOTHESIS or DECISION.
 | 2026-12-16 08:08:50 | setup | Synthetic monitor started (`/ready`, 30 s) | evidence/synthetic.csv |
 | 2026-12-16 08:09:28 | setup | 50 seed records written (ids 8-57) | evidence/seed.csv |
 | 2026-12-16 08:09:40 | setup | Write generator started (10 s) | evidence/writes.csv |
-| 2026-12-16 08:09:47 | setup | T_snapshot: manual snapshot of Mumbai RDS | evidence/04-pre-injection-baseline-2026-12-16.md |
-| 2026-12-16 08:16:04 | setup | Snapshot copy available in ap-southeast-1 | evidence/04-pre-injection-baseline-2026-12-16.md |
+| 2026-12-16 08:09:47 | setup | T_snapshot: manual snapshot of Mumbai RDS | setup/04-pre-injection-baseline-2026-12-16.md |
+| 2026-12-16 08:16:04 | setup | Snapshot copy available in ap-southeast-1 | setup/04-pre-injection-baseline-2026-12-16.md |
 | 2026-12-16 08:46:30 | admin | Fault injected (`chaos/inject-region-outage.sh`): ECS 0, RDS stop, region deny on responder | chaos/injection.log |
 | 2026-12-16 08:46:30 | monitor | Last successful write: id 279 (T_last_write) | evidence/writes.csv |
 | 2026-12-16 08:46:40 | monitor | First failed write: HTTP 500 | evidence/writes.csv |
@@ -35,7 +35,7 @@ Rule: every action is preceded by a written HYPOTHESIS or DECISION.
 | before 09:12 (time not recorded) | me | RAN: `aws rds describe-db-instances --region ap-southeast-1` → RESULT: `[]`. Singapore API healthy, but no database exists there. | |
 | before 09:12 (time not recorded) | me | DECISION: treat as regional impairment (Mumbai APIs fail, Singapore APIs work, AWS Health reports ap-south-1 errors per CTO). Severity SEV-1: full storefront outage, ~₹4.2 lakh/hour. Next: confirm customer impact from outside AWS. | |
 | 09:12 | me | Status update #1 posted (SEV-1, investigating). Next update due 09:42. | status-updates.md |
-| 09:21 | me | HYPOTHESIS: customers cannot use the API. DNS will still answer (Route 53 is global) but HTTP to the Mumbai ALB will fail. | |
+| 09:21 | me | HYPOTHESIS: customers cannot use the API and are seeing "This site can't be reached". DNS will still answer since it is a global service, but HTTP will fail. | |
 | 09:21:42 | me | RAN: `dig @ns-62.awsdns-07.com api.octabyte-drlab.test` → RESULT: CNAME to Mumbai ALB, TTL 300. DNS healthy; customers still routed to Mumbai. | evidence/triage-outside.txt |
 | 09:21:42 | me | RAN: `curl GET /ready` → RESULT: HTTP 503 in 0.40 s. ALB alive, no healthy targets behind it. | evidence/triage-outside.txt |
 | 09:21:42 | me | RAN: `curl POST /api/items` → failed: command broken by line-wrap when pasted (operator error, no system impact). | evidence/triage-outside.txt |
