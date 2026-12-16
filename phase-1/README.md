@@ -1,26 +1,26 @@
 # Phase 1: Disaster Recovery Engineering
 
 > Self-built simulation lab, not production incidents. Based on the SRE Incident Simulation Assignment
-> Pack (`Disaster recovery.docx` in the repository root).
+> Pack ([`docs/assignment-spec-disaster-recovery.docx`](../docs/assignment-spec-disaster-recovery.docx)).
 
 | Scenario | Status | Result |
 |---|---|---|
-| [1.1 Single-region environment failure](scenario-1.1/) | Failover done; documents drafted | RTO 1 h 44 min 30 s, RPO 36 min 50 s |
-| 1.2 Data corruption and point-in-time recovery | Not started | |
-| 1.3 Warm standby with automated failover | Not started | Target RTO 30 min / RPO 5 min |
-| 1.4 Game day: failover and failback | Not started | |
+| [1.1 Single-region environment failure](scenario-1.1/) | Done (lost orders recovered in 1.3 failback) | RTO 1 h 44 min 30 s, RPO 36 min 50 s |
+| 1.2 Data corruption and point-in-time recovery | Out of scope | |
+| [1.3 Warm standby with automated failover](scenario-1.3/) | Done | Read RTO 2 min 30 s, write RTO 21 min 30 s, RPO 0 s |
+| 1.4 Game day: failover and failback | Out of scope (failback done in 1.3) | |
 
-## Folder layout
+Scenarios 1.2 and 1.4 were deliberately left out to keep the scope to one complete
+break → fix → prove loop. The lab was torn down afterwards: [`teardown/`](teardown/).
+
+## Folder layout (same in every scenario)
 
 ```
-phase-1/
-  tools/            measurement tools shared by all scenarios (synthetic monitor, write generator)
-  scenario-1.1/     one folder per scenario, same layout in each:
-    README.md         summary and a map of every file
-    incident-log.md, status-updates.md, decision.md, dependency-matrix.md, validation.md
-    rto-rpo.md, rca.md, runbook.md, preventive-changes.md
-    chaos/            fault injection scripts
-    setup/            how the lab was prepared before the incident
-    evidence/         raw data (CSVs, command output)
-    terraform/        notes on Terraform changes (code lives in /Terraform)
+scenario-1.x/
+  README.md      start here: summary, results, links
+  *.md           the deliverables (RCA, runbook, ADR, incident log)
+  notes/         working documents and build steps
+  evidence/      raw data: CSVs, logs, screenshots, chart
+tools/           measurement tools shared by all scenarios
+teardown/        how the lab was removed, and what was kept
 ```

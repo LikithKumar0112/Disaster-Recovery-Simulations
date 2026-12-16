@@ -74,3 +74,9 @@ Rule: every action is preceded by a written HYPOTHESIS or DECISION.
 | 10:31:50 | monitor | First successful write via Singapore, id 1000000 (sequence fix confirmed). | evidence/writes.csv |
 | 10:32 | me | MEASURED: **RTO 1 h 44 min 30 s** (synthetic), **RPO 36 min 49.835 s**, 221 orders lost. Both within policy (4 h / 1 h). | rto-rpo.md |
 | 10:32 | me | OPEN: Mumbai is NOT fenced (unreachable). Must be fenced as soon as ap-south-1 is reachable, before anything restarts there; AWS auto-starts the stopped RDS on ~2026-12-23. | decision.md |
+| 11:08:21 | admin | SIMULATION END: removed `SimulateRegionOutage` from the responder role only. `restore-region.sh` deliberately NOT used: it would restart Mumbai RDS + ECS (split brain). | chaos/injection.log |
+| 11:08:28 | me | FENCING CHECK (Mumbai reachable again): ECS desired/running 0/0, autoscaling 0/0, RDS `stopped` (deletion protection on), ALB 503. Mumbai cannot accept writes. Note: first ECS call still AccessDenied for a few seconds (IAM eventual consistency). | |
+| 11:08 | me | FIXED: `envs/dns` now points at the Singapore ALB in code; plan = No changes. A routine apply can no longer fail traffic back to Mumbai. | Terraform/envs/dns/terraform.tfvars |
+| 11:09:16 | me | RETIRED: stale `dr/terraform.tfstate` in the Mumbai bucket renamed to `…STALE-before-SIM-1.1-do-not-use` (versioned, recoverable). DR plan on Singapore state: No changes. | |
+| 11:09:44 | me | Generators stopped. Since recovery: 77 health checks, 228 writes, **0 failures**. | evidence/synthetic.csv, evidence/writes.csv |
+| 11:10 | me | DEFERRED: reconciliation of the 221 lost orders to the planned failback (Scenario 1.4); starting Mumbai RDS now would create a second live database. OPEN RISK: AWS auto-starts the stopped Mumbai RDS ~2026-12-23 08:46 UTC. | rca.md |

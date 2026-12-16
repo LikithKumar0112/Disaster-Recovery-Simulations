@@ -116,3 +116,15 @@ variable "db_apply_immediately" {
   type        = bool
   default     = false
 }
+
+variable "db_password_version" {
+  description = "Version of the DB master password. Bump by 1 to rotate it (new random value is written to RDS and the secret)."
+  type        = number
+  default     = 1
+}
+
+variable "dr_region" {
+  description = "DR region: target for the secret replica and ECR replication."
+  type        = string
+  default     = "ap-southeast-1"
+}

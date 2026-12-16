@@ -9,6 +9,11 @@
 #
 # Run it as the ADMIN identity, never as the responder.
 # Undo with ./restore-region.sh
+#
+# Optional settings (environment variables):
+#   STOP_DB=no      skip step 2. Needed once the DB has a read replica: AWS
+#                   can't stop an instance that has replicas (Scenario 1.3).
+#   LOG_FILE=path   where to write the log (default: injection.log here)
 
 set -euo pipefail
 
@@ -20,7 +25,8 @@ RESPONDER_ROLE="octabyte-assignment-incident-responder"
 POLICY_NAME="SimulateRegionOutage"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-LOG_FILE="$SCRIPT_DIR/injection.log"
+LOG_FILE="${LOG_FILE:-$SCRIPT_DIR/injection.log}"
+STOP_DB="${STOP_DB:-yes}"
 
 log() {
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" | tee -a "$LOG_FILE"
@@ -67,8 +73,12 @@ aws ecs update-service --region "$REGION" --cluster "$CLUSTER" \
 
 # --- 2. Database down --------------------------------------------------------
 
-log "Step 2/3: stopping RDS instance $DB_ID"
-aws rds stop-db-instance --region "$REGION" --db-instance-identifier "$DB_ID" > /dev/null
+if [[ "$STOP_DB" == "yes" ]]; then
+  log "Step 2/3: stopping RDS instance $DB_ID"
+  aws rds stop-db-instance --region "$REGION" --db-instance-identifier "$DB_ID" > /dev/null
+else
+  log "Step 2/3: SKIPPED (STOP_DB=no). DB keeps running; with no app tasks nothing can write to it"
+fi
 
 # --- 3. Lock the responder out of the region ---------------------------------
 

@@ -1,0 +1,12 @@
+{
+  "title": "SIM-1.1: Mumbai region outage and failover to Singapore, as seen by external clients",
+  "date": "2026-12-16",
+  "window": ["08:05", "11:12"],
+  "lost_ids": [59, 279],
+  "phases": [["09:59:37", "10:12:32", "terraform apply\n(RDS restore 12 m 36 s)"]],
+  "events": [["08:46:30", "Outage\ninjected", "center"], ["09:48:00", "Decision:\nfail over", "right"], ["10:31:04", "DNS switched\nto Singapore", "center"]],
+  "brackets": [["08:46:50.147", "10:31:20.147", "top", "RTO 1 h 44 min 30 s  (209 failed checks)"],
+               ["08:09:40.508", "08:46:30.343", "bottom", "RPO 36 min 50 s\n221 orders lost"]],
+  "notes": [["09:40:00", -0.16, "631 failed writes"], ["08:25:00", 1.16, "Mumbai"], ["10:52:00", 1.16, "Singapore"]],
+  "source": "Source: evidence/synthetic.csv, evidence/writes.csv (clients in us-east-1). Simulated outage in a lab."
+}

@@ -116,3 +116,25 @@ variable "db_snapshot_identifier" {
   type        = string
   default     = null
 }
+
+variable "db_replicate_source_arn" {
+  description = "ARN of the primary DB to replicate (warm standby). null = no replica."
+  type        = string
+  default     = null
+}
+
+variable "db_secret_arn" {
+  description = "ARN of the DB credentials secret in this region (replica of the production secret)."
+  type        = string
+}
+
+variable "db_name" {
+  description = "Database name the app connects to (same as production)."
+  type        = string
+  default     = "mydatabase"
+}
+
+variable "app_image_tag" {
+  description = "Tag of the replicated production image to run."
+  type        = string
+}

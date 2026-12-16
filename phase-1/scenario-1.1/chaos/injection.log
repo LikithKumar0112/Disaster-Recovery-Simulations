@@ -4,3 +4,5 @@
 2026-12-16T08:46:28Z Step 2/3: stopping RDS instance octabyte-production-db-restored
 2026-12-16T08:46:29Z Step 3/3: attaching SimulateRegionOutage to role octabyte-assignment-incident-responder
 2026-12-16T08:46:30Z INJECTION COMPLETE. RTO/RPO clock starts now.
+2026-12-16T11:08:21Z SIMULATION END by admin: removing SimulateRegionOutage only (Mumbai stays fenced; restore-region.sh NOT used to avoid split brain)
+2026-12-16T11:08:22Z Region-deny policy removed

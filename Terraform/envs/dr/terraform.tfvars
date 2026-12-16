@@ -20,7 +20,7 @@ enable_deletion_protection = false
 
 db_instance_class        = "db.t3.micro"
 db_multi_az              = false
-db_backup_retention_days = 1
+db_backup_retention_days = 7
 db_deletion_protection   = false
 db_skip_final_snapshot   = true
 
@@ -30,6 +30,10 @@ alert_email = "Kumar452k@gmail.com"
 # sets this to true during the incident to rebuild the app tier from code.
 dr_app_stack_enabled = true
 
-# INCIDENT SIM-1.1: restore production data copied to Singapore before the outage
-# (data as of 2026-12-16 08:09:47.810 UTC).
-db_snapshot_identifier = "octabyte-prod-pre-incident-20261216-0809"
+# SIM-1.3 re-test (2026-12-16 14:20 UTC): the replica was PROMOTED, Singapore is now
+# the primary. Was: "arn:aws:rds:ap-south-1:897545289989:db:octabyte-production-db-restored"
+db_replicate_source_arn = null
+
+# Replica of the production DB secret, and the replicated production image.
+db_secret_arn = "arn:aws:secretsmanager:ap-southeast-1:897545289989:secret:octabyte/production/db-master-1dntDi"
+app_image_tag = "release-1308051"

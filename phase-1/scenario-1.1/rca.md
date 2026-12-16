@@ -44,7 +44,7 @@ and restoring a database snapshot. Service was restored at 10:31 UTC, after **1 
 | 10:31:20 | **Recovered**: first successful synthetic check via Singapore |
 | 10:31:50 | Writes flowing again (id 1000000) |
 
-Full detail: [`incident-log.md`](incident-log.md). Time breakdown: [`rto-rpo.md`](rto-rpo.md).
+Full detail: [`incident-log.md`](incident-log.md). Time breakdown: [`rto-rpo.md`](notes/rto-rpo.md).
 
 ## Root cause and contributing factors
 
@@ -83,8 +83,14 @@ interesting question is why recovery took 1 h 44 min and lost 37 minutes of orde
 ## Detection
 
 - **How we found out:** the synthetic monitor failed within 20 s; the ALB 5xx alarm emailed within about a minute.
-- **How we should have found out:** the same. Detection worked well.
+- **How we should have found out:** the same, but the page should have stayed open.
 - **Time to detect:** 20 s (synthetic), ~1 min (page).
+- **Finding (from the alarm email, found after the incident):** the alarm went back to **OK at 08:55:57**, nine
+  minutes into an outage that lasted 1 h 44 min. With no healthy targets the ALB stopped publishing the
+  5xx-rate datapoints, and the alarm treats missing data as *not breaching*. An alarm that clears itself
+  while the site is down is worse than no alarm. Fix: alarm on `HealthyHostCount < 1` and on the external
+  synthetic check, and treat missing data as breaching for availability alarms.
+  (`evidence/screenshots/01-alarm-5xx-mumbai.png`, `02-alarm-email-ok-0855.png`)
 
 ## Response
 
@@ -205,9 +211,9 @@ clients have already cached the old answer with the old TTL.
 
 | # | Action | Type | Owner | Due | Ticket |
 |---|---|---|---|---|---|
-| 1 | Fence Mumbai: ECS 0 + autoscaling 0/0, lock RDS security group, before RDS auto-start (~2026-12-23) | mitigate | Likith Kumar | as soon as ap-south-1 is reachable | SIM-1.1-A1 |
-| 2 | Bring the DNS record back under code (`envs/dns` pointing to Singapore) and import the manual state bucket into Terraform | mitigate | Likith Kumar | 2026-12-17 | SIM-1.1-A2 |
-| 3 | Reconcile the 221 lost orders from the Mumbai DB into Singapore with their original ids | mitigate | Likith Kumar | after A1 | SIM-1.1-A3 |
+| 1 | Fence Mumbai: ECS 0 + autoscaling 0/0, RDS stopped. **Verified 2026-12-16 11:08.** Open: RDS auto-starts ~2026-12-23 08:46 UTC; must be handled (stop again or fail back) before then | mitigate | Likith Kumar | 2026-12-23 | SIM-1.1-A1 |
+| 2 | Bring the DNS record back under code. **Done 2026-12-16 11:08** (`envs/dns` → Singapore, no drift). Remaining: manage the manual state bucket from code | mitigate | Likith Kumar | Scenario 1.3 | SIM-1.1-A2 |
+| 3 | Reconcile the 221 lost orders from the Mumbai DB into Singapore with their original ids. **Deferred to the planned failback (Scenario 1.4)** to avoid running two live databases | mitigate | Likith Kumar | Scenario 1.4 | SIM-1.1-A3 |
 | 4 | Separate Terraform backend per region; DR state must not depend on the primary | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A4 |
 | 5 | ECR cross-region replication | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A5 |
 | 6 | RDS cross-region automated backup replication or read replica (target RPO 5 min) | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A6 |
@@ -216,6 +222,7 @@ clients have already cached the old answer with the old TTL.
 | 9 | Scripted recovery (stretch goal) and pre-written triage commands to cut triage time | mitigate | Likith Kumar | Scenario 1.3 | SIM-1.1-A9 |
 | 10 | Status updates on a timer; timestamp every command (`date -u`) | detect | Likith Kumar | next game day | SIM-1.1-A10 |
 | 11 | Pin transitive Python dependencies (lock file) so rebuilt images are reproducible | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A11 |
+| 12 | Availability alarms: `HealthyHostCount < 1` + synthetic check, missing data = breaching (5xx alarm cleared itself at 08:55) | detect | Likith Kumar | next change | SIM-1.1-A12 |
 
 Full list with detail: [`preventive-changes.md`](preventive-changes.md).
 

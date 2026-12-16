@@ -18,6 +18,27 @@ resource "aws_ecr_repository" "dr" {
   }
 }
 
+# Production images arrive here through ECR replication (envs/production).
+# The repository was auto-created by replication and is imported (SIM-1.3).
+import {
+  to = aws_ecr_repository.app_replica
+  id = "octabyte-assignment-ecr-repo"
+}
+
+resource "aws_ecr_repository" "app_replica" {
+  name                 = "octabyte-assignment-ecr-repo"
+  image_tag_mutability = "MUTABLE"
+
+  encryption_configuration {
+    encryption_type = "AES256"
+  }
+}
+
+# AWS-managed RDS key in this region, for the encrypted cross-region replica.
+data "aws_kms_alias" "rds" {
+  name = "alias/aws/rds"
+}
+
 module "network" {
   source             = "../../modules/network"
   project            = var.project
@@ -62,7 +83,14 @@ module "rds" {
   backup_retention_days = var.db_backup_retention_days
   deletion_protection   = var.db_deletion_protection
   skip_final_snapshot   = var.db_skip_final_snapshot
-  snapshot_identifier   = var.db_snapshot_identifier
+
+  # Warm standby: read replica of the Mumbai primary (SIM-1.3).
+  # Backup-and-restore fallback: set db_replicate_source_arn = null and
+  # db_snapshot_identifier to a production snapshot copied to this region.
+  replicate_source_db  = var.db_replicate_source_arn
+  rds_managed_password = false # credentials come from the replicated production secret
+  kms_key_id           = var.db_replicate_source_arn == null ? null : data.aws_kms_alias.rds.target_key_arn
+  snapshot_identifier  = var.db_snapshot_identifier
 }
 
 module "ecs" {
@@ -79,7 +107,7 @@ module "ecs" {
   enable_execute_command = true
   target_group_arn       = module.alb[0].target_group_arn
   listener_arn           = module.alb[0].listener_arn
-  app_image              = "${aws_ecr_repository.dr.repository_url}:dr"
+  app_image              = "${aws_ecr_repository.app_replica.repository_url}:${var.app_image_tag}"
   app_port               = var.app_port
   app_security_group_id  = module.security.app_sg_id
   desired_count          = var.desired_count
@@ -90,8 +118,10 @@ module "ecs" {
   log_retention_in_days  = var.log_retention_days
   db_address             = module.rds[0].db_address
   db_port                = module.rds[0].db_port
-  db_name                = module.rds[0].db_name
-  db_secret_arn          = module.rds[0].master_user_secret_arn
+  db_name                = var.db_name
+  # Replica of the production secret (envs/production/db-secret.tf). Passed in
+  # as a variable, not read from Mumbai's state, so DR never depends on Mumbai.
+  db_secret_arn = var.db_secret_arn
 }
 
 module "monitoring" {

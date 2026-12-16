@@ -19,7 +19,7 @@ output "rds_endpoint" {
 }
 
 output "db_secret_arn" {
-  value = module.rds.master_user_secret_arn
+  value = aws_secretsmanager_secret.db_master.arn
 }
 
 output "application_dashboard_url" {

@@ -1,7 +1,7 @@
 # Dependency matrix: SIM-1.1
 
 Every row is proven by a command run as the responder (`AWS_PROFILE=responder`) on
-2026-12-16 between 09:44:07 and 09:44:24 UTC. Raw output: [`evidence/dependency-checks.txt`](evidence/dependency-checks.txt)
+2026-12-16 between 09:44:07 and 09:44:24 UTC. Raw output: [`evidence/dependency-checks.txt`](../evidence/dependency-checks.txt)
 (produced by `dependency-checks.sh`).
 
 Legend: ✅ usable copy in Singapore · ⚠️ partial · ❌ missing or unreachable

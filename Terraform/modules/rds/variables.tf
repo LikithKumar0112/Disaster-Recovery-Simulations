@@ -109,3 +109,35 @@ variable "snapshot_identifier" {
   type        = string
   default     = null
 }
+
+variable "master_password_wo" {
+  description = "Master password, write-only (never stored in state). Leave null to let RDS manage the password."
+  type        = string
+  default     = null
+  sensitive   = true
+  ephemeral   = true
+}
+
+variable "master_password_wo_version" {
+  description = "Bump to push a new master_password_wo (rotation). null = RDS-managed password."
+  type        = number
+  default     = null
+}
+
+variable "replicate_source_db" {
+  description = "Create this instance as a read replica of the given DB (ARN for cross-region). null = normal instance."
+  type        = string
+  default     = null
+}
+
+variable "kms_key_id" {
+  description = "KMS key for storage encryption. Required for an encrypted cross-region replica (key in this region)."
+  type        = string
+  default     = null
+}
+
+variable "rds_managed_password" {
+  description = "Let RDS manage the master password when no write-only password is given. Set false for a promoted replica, which keeps the source's password (stored in a replicated secret)."
+  type        = bool
+  default     = true
+}

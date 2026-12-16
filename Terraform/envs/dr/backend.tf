@@ -1,8 +1,7 @@
 terraform {
-  # INCIDENT SIM-1.1 (2026-12-16): moved from s3://octabyte-tfstate (ap-south-1),
-  # unreachable during the regional outage. State seeded from a pre-incident
-  # backup (serial 97). The ap-south-1 copy at dr/terraform.tfstate is now STALE
-  # and must not be used. Long-term fix: Scenario 1.3.
+  # In the DR region (ap-southeast-1) so DR and DNS can be planned and applied
+  # while Mumbai is down (SIM-1.1 finding, fixed in SIM-1.3). The bucket itself
+  # is managed in envs/shared. Production state stays in ap-south-1.
   backend "s3" {
     bucket       = "octabyte-tfstate-apse1-897545289989"
     key          = "dr/terraform.tfstate"

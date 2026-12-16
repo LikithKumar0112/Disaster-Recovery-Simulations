@@ -1,0 +1,12 @@
+2026-12-16T13:43:58Z terraform apply (dns): failover routing + health check on Mumbai /ready, TTL 60
+aws_route53_health_check.primary: Creation complete after 1s 
+aws_route53_record.api: Modifications complete after 45s 
+aws_route53_record.api_secondary: Creation complete after 30s 
+Apply complete! Resources: 2 added, 1 changed, 0 destroyed.
+2026-12-16T13:46:26Z health checkers reporting on Mumbai:      16 Success: HTT 
+ns-1311.awsdns-35.org -> 60 octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com.
+ns-1860.awsdns-40.co.uk -> 60 octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com.
+ns-532.awsdns-02.net -> 60 octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com.
+ns-62.awsdns-07.com -> 60 octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com.
+2026-12-16T13:46:26Z via DNS name /ready: {"status":"ready"} HTTP 200
+2026-12-16T13:46:34Z dns drift exit=0 (0 = none)
