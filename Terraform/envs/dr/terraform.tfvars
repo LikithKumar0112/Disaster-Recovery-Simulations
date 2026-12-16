@@ -7,8 +7,7 @@ vpc_cidr   = "10.30.0.0/16"
 
 single_nat_gateway = true
 
-app_port  = 8000
-app_image = "REPLACE_WITH_SINGAPORE_ECR_IMAGE_URI"
+app_port = 8000
 
 desired_count = 1
 min_capacity  = 1
@@ -26,12 +25,11 @@ db_skip_final_snapshot   = true
 
 alert_email = "Kumar452k@gmail.com"
 
-# Scenario 1.1 (Option 1): Singapore starts "empty per runbook". The responder
-# sets this to true during the incident to rebuild the app tier from code.
+# false = network only (pilot light), true = app tier running (warm standby).
 dr_app_stack_enabled = true
 
-# SIM-1.3 re-test (2026-12-16 14:20 UTC): the replica was PROMOTED, Singapore is now
-# the primary. Was: "arn:aws:rds:ap-south-1:897545289989:db:octabyte-production-db-restored"
+# null: the replica has been promoted and Singapore is the primary.
+# Warm standby: the production DB instance ARN.
 db_replicate_source_arn = null
 
 # Replica of the production DB secret, and the replicated production image.

@@ -3,17 +3,12 @@ resource "aws_route53_zone" "lab" {
   comment = "DR lab public zone (not delegated). Managed by Terraform envs/dns."
 }
 
-# Automatic DNS failover (SIM-1.3).
+# Failover routing: Route 53 health checkers probe the primary's /ready (which
+# includes a DB check). While it fails, api.<zone> resolves to the secondary.
 #
-# Route 53 health checkers probe Mumbai's /ready (which checks the database).
-# While it is healthy, api.<zone> answers with the Mumbai ALB (PRIMARY). When it
-# fails, Route 53 answers with the Singapore ALB (SECONDARY). No API call,
-# Terraform run or person is needed during the outage.
-#
-# Note: it also fails BACK automatically when Mumbai is healthy again. After the
-# DR database has been promoted, Mumbai must be fenced (kept unhealthy) and this
-# configuration changed so Singapore is primary, otherwise traffic returns to
-# the old database (split brain).
+# Failback is automatic too. After promoting the DR database, fence the old
+# primary and point primary_target_dns at the DR ALB, otherwise traffic
+# returns to a stale database.
 
 resource "aws_route53_health_check" "primary" {
   fqdn              = var.primary_target_dns
@@ -28,8 +23,6 @@ resource "aws_route53_health_check" "primary" {
   }
 }
 
-# Keeps the address of the old single record, so Terraform deletes the old
-# record before creating the failover records (they can't coexist).
 resource "aws_route53_record" "api" {
   zone_id         = aws_route53_zone.lab.zone_id
   name            = "api.${var.zone_name}"

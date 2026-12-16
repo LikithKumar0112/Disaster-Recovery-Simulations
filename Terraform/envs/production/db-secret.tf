@@ -1,9 +1,8 @@
-# Database master credentials, managed by us (not by RDS).
+# Database master credentials, self-managed rather than RDS-managed.
 #
-# Why: RDS does not support read replicas when the source uses an RDS-managed
-# master password, and an RDS-managed secret exists only in the primary region.
-# Here the secret is replicated to the DR region, so the credentials are there
-# when the DR replica is promoted (SIM-1.1 finding).
+# RDS can't create a read replica when the source uses an RDS-managed master
+# password, and that secret only exists in the primary region. This one is
+# replicated to the DR region, so the credentials are there after promotion.
 #
 # The password is generated as an ephemeral value and written with write-only
 # arguments: it never appears in the Terraform plan or state. To rotate it,

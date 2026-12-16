@@ -1,29 +1,7 @@
 data "aws_caller_identity" "current" {}
 
-resource "aws_ecr_repository" "dr" {
-  name                 = "octabyte-assignment-dr"
-  image_tag_mutability = "IMMUTABLE"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-
-  encryption_configuration {
-    encryption_type = "AES256"
-  }
-
-  tags = {
-    Project     = var.project
-    Environment = var.environment
-  }
-}
-
-# Production images arrive here through ECR replication (envs/production).
-# The repository was auto-created by replication and is imported (SIM-1.3).
-import {
-  to = aws_ecr_repository.app_replica
-  id = "octabyte-assignment-ecr-repo"
-}
+# Destination for ECR replication from envs/production. Apply this before the
+# first push; otherwise replication creates the repository and it must be imported.
 
 resource "aws_ecr_repository" "app_replica" {
   name                 = "octabyte-assignment-ecr-repo"
@@ -84,8 +62,8 @@ module "rds" {
   deletion_protection   = var.db_deletion_protection
   skip_final_snapshot   = var.db_skip_final_snapshot
 
-  # Warm standby: read replica of the Mumbai primary (SIM-1.3).
-  # Backup-and-restore fallback: set db_replicate_source_arn = null and
+  # Warm standby: cross-region read replica of the production database.
+  # For backup and restore instead, set db_replicate_source_arn = null and
   # db_snapshot_identifier to a production snapshot copied to this region.
   replicate_source_db  = var.db_replicate_source_arn
   rds_managed_password = false # credentials come from the replicated production secret
@@ -103,7 +81,7 @@ module "ecs" {
   private_app_subnet_ids = module.network.private_app_subnet_ids
   subnet_ids             = module.network.public_subnet_ids
   assign_public_ip       = true
-  # ECS Exec is used to validate restored databases from inside the VPC.
+  # ECS Exec, for validating the database from inside the VPC.
   enable_execute_command = true
   target_group_arn       = module.alb[0].target_group_arn
   listener_arn           = module.alb[0].listener_arn
@@ -119,8 +97,8 @@ module "ecs" {
   db_address             = module.rds[0].db_address
   db_port                = module.rds[0].db_port
   db_name                = var.db_name
-  # Replica of the production secret (envs/production/db-secret.tf). Passed in
-  # as a variable, not read from Mumbai's state, so DR never depends on Mumbai.
+  # Replica of the production secret, passed in by ARN so DR never reads
+  # production state.
   db_secret_arn = var.db_secret_arn
 }
 
@@ -140,24 +118,3 @@ module "monitoring" {
   target_group_arn_suffix = module.alb[0].target_group_arn_suffix
 }
 
-# The app tier became optional (count) on 2026-12-16. These blocks map the
-# existing resources to their new addresses so nothing is recreated.
-moved {
-  from = module.alb
-  to   = module.alb[0]
-}
-
-moved {
-  from = module.rds
-  to   = module.rds[0]
-}
-
-moved {
-  from = module.ecs
-  to   = module.ecs[0]
-}
-
-moved {
-  from = module.monitoring
-  to   = module.monitoring[0]
-}

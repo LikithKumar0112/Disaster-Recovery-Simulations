@@ -7,9 +7,8 @@ vpc_cidr           = "10.20.0.0/16"
 single_nat_gateway = false
 app_port           = 8000
 app_image          = "897545289989.dkr.ecr.ap-south-1.amazonaws.com/octabyte-assignment-ecr-repo:1308051"
-# FENCED after SIM-1.3 (2026-12-16): Singapore was promoted and is the primary.
-# Mumbai app stays at 0 so it can never take writes. Normal values: 2 / 2 / 6.
-# Restore only as part of a planned failback.
+# Fenced: Singapore is the active region, so Mumbai must not take writes.
+# Normal values 2 / 2 / 6; restore only as part of a planned failback.
 desired_count      = 0
 min_capacity       = 0
 max_capacity       = 0
@@ -27,6 +26,5 @@ db_identifier = "octabyte-production-db-restored"
 
 alert_email = "likith04kumar@gmail.com"
 
-# Set to true only for a deliberate, approved RDS change that must not wait for
-# the maintenance window (used once on 2026-12-15 to enable backups/PITR).
+# true only for an approved RDS change that can't wait for the maintenance window.
 db_apply_immediately = false

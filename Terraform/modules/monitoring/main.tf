@@ -1,4 +1,4 @@
-#Alarams, SNS, email, 2 cloudwatch dashboards
+# Alarms with SNS email alerts, CloudWatch dashboards and saved Logs Insights queries.
 
 locals {
   name_prefix = "${var.project}-${var.environment}"
@@ -19,7 +19,7 @@ resource "aws_sns_topic_subscription" "email" {
   endpoint  = var.alert_email
 }
 
-#Alarams
+# Alarms
 
 resource "aws_cloudwatch_metric_alarm" "alb_5xx_rate" {
   alarm_name          = "${local.name_prefix}-alb-5xx-rate"
@@ -143,7 +143,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_low_storage" {
   alarm_actions       = [aws_sns_topic.alerts.arn]
 }
 
-#dashboard 1
+# Application dashboard
 
 resource "aws_cloudwatch_dashboard" "application" {
   dashboard_name = "${local.name_prefix}-application-dashboard"
@@ -186,7 +186,7 @@ resource "aws_cloudwatch_dashboard" "application" {
   })
 }
 
-#dashboard 2
+# Infrastructure dashboard
 
 resource "aws_cloudwatch_dashboard" "infrastructure" {
   dashboard_name = "${local.name_prefix}-infrastructure-dashboard"
@@ -229,7 +229,7 @@ resource "aws_cloudwatch_dashboard" "infrastructure" {
   })
 }
 
-#saved logs insight queries
+# Saved Logs Insights queries
 
 resource "aws_cloudwatch_query_definition" "errors_last_hour" {
   name            = "${local.name_prefix}-errors-last-hour"

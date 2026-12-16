@@ -1,4 +1,5 @@
-#VPC with 3 tier subnets (public, private, and database) across multiple availability zones. The VPC will have a single NAT gateway for outbound internet access from the private subnets. VPC flow logs will be enabled with a retention period of 30 days.
+# VPC with public, private-app and database subnets across AZs, optional NAT
+# gateways (one per AZ, or a single shared one) and VPC flow logs.
 
 data "aws_availability_zones" "available" {
   state = "available"
@@ -47,7 +48,7 @@ resource "aws_internet_gateway" "this" {
   }
 }
 
-#Subnets
+# Subnets
 
 resource "aws_subnet" "public" {
   for_each = local.public_subnet_cidrs
@@ -92,9 +93,7 @@ resource "aws_subnet" "private_db" {
   }
 }
 
-#NAT Gateway
-
-# NAT Gateway - optional
+# NAT gateways (optional)
 
 resource "aws_eip" "nat" {
   for_each = var.enable_nat_gateway ? (
@@ -129,7 +128,7 @@ resource "aws_nat_gateway" "this" {
   depends_on = [aws_internet_gateway.this]
 }
 
-#route tablkes
+# Route tables
 
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
@@ -154,7 +153,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-#one private route table so each can point at its own NAT
+# One private route table per AZ, so each can use its own NAT gateway
 
 resource "aws_route_table" "private" {
   for_each = toset(local.azs)
@@ -184,7 +183,7 @@ resource "aws_route_table_association" "private_app" {
   route_table_id = aws_route_table.private[each.key].id
 }
 
-#DB tier
+# Database tier
 
 resource "aws_route_table_association" "private_db" {
   for_each       = aws_subnet.private_db
@@ -192,7 +191,7 @@ resource "aws_route_table_association" "private_db" {
   route_table_id = aws_route_table.private[each.key].id
 }
 
-#VPC Flow Logs
+# VPC flow logs
 
 resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
   name              = "/aws/vpc/${aws_vpc.this.id}/flow-logs"

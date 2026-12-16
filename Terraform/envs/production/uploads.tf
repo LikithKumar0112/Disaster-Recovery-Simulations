@@ -90,9 +90,9 @@ resource "aws_s3_bucket_replication_configuration" "uploads" {
 
     filter {}
 
-    # Deletes (delete markers) are replicated too, so DR shows the same view
-    # after failover. Note: this means replication does NOT protect against a
-    # bad delete; versioning does (Scenario 1.2).
+    # Delete markers are replicated too, so DR shows the same view after
+    # failover. Replication is therefore no protection against a bad delete;
+    # versioning is.
     delete_marker_replication {
       status = "Enabled"
     }

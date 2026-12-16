@@ -1,10 +1,7 @@
-# Terraform state bucket in the DR region (ap-southeast-1).
-#
-# Holds the state for envs/dr and envs/dns, so the DR side can be planned and
-# applied while Mumbai is down. It was created by hand during SIM-1.1 and is
-# imported here (SIM-1.3). Managed from envs/shared, whose state is in Mumbai:
-# that is fine because during an outage we only *use* this bucket, we never
-# need to change it.
+# Terraform state bucket in the DR region, for envs/dr and envs/dns, so the DR
+# side can be planned and applied while the primary region is down. It is
+# managed from envs/shared (state in the primary region): during an outage the
+# bucket is only used, never changed.
 
 provider "aws" {
   alias  = "dr"
@@ -23,38 +20,12 @@ locals {
   dr_state_bucket = "octabyte-tfstate-apse1-897545289989"
 }
 
-import {
-  to = aws_s3_bucket.tfstate_dr
-  id = local.dr_state_bucket
-}
-
-import {
-  to = aws_s3_bucket_versioning.tfstate_dr
-  id = local.dr_state_bucket
-}
-
-import {
-  to = aws_s3_bucket_server_side_encryption_configuration.tfstate_dr
-  id = local.dr_state_bucket
-}
-
-import {
-  to = aws_s3_bucket_public_access_block.tfstate_dr
-  id = local.dr_state_bucket
-}
-
-import {
-  to = aws_s3_bucket_ownership_controls.tfstate_dr
-  id = local.dr_state_bucket
-}
-
 resource "aws_s3_bucket" "tfstate_dr" {
   provider = aws.dr
   bucket   = local.dr_state_bucket
 
   tags = {
-    Purpose   = "terraform-state-dr-region"
-    CreatedBy = "incident-SIM-1.1-manual"
+    Purpose = "terraform-state-dr-region"
   }
 
   # Losing this bucket means losing the DR and DNS state.
@@ -103,7 +74,7 @@ resource "aws_s3_bucket_ownership_controls" "tfstate_dr" {
   }
 }
 
-# Keep old state versions for 90 days, then expire them (new, not imported).
+# Keep old state versions for 90 days, then expire them.
 resource "aws_s3_bucket_lifecycle_configuration" "tfstate_dr" {
   provider = aws.dr
   bucket   = aws_s3_bucket.tfstate_dr.id

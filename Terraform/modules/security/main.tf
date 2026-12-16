@@ -4,7 +4,7 @@ locals {
   name_prefix = "${local.project}-${local.environment}"
 }
 
-#ALB SG
+# ALB security group
 
 resource "aws_security_group" "alb" {
   name        = "${local.name_prefix}-alb-sg"
@@ -75,7 +75,7 @@ resource "aws_vpc_security_group_egress_rule" "app_to_db" {
   ip_protocol                  = "tcp"
 }
 
-#Db SG
+# Database security group
 
 resource "aws_security_group" "db" {
   name        = "${local.name_prefix}-db-sg"

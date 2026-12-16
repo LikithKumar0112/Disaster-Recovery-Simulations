@@ -51,7 +51,7 @@ resource "aws_ecr_lifecycle_policy" "octabyte_assignment" {
 EOF
 }
 
-#Github OIDC
+# GitHub OIDC
 
 resource "aws_iam_openid_connect_provider" "github" {
   url             = "https://token.actions.githubusercontent.com"
@@ -131,7 +131,7 @@ resource "aws_iam_role_policy" "deploy" {
   })
 }
 
-# Cost guardrails (assignment pack 0.2): monthly account-wide budgets.
+# Cost guardrails: monthly account-wide budgets.
 # Each alerts at 80% of actual spend and at 100% of forecasted spend.
 resource "aws_budgets_budget" "lab_guardrail" {
   for_each = toset([for l in var.budget_limits_usd : tostring(l)])
@@ -159,10 +159,9 @@ resource "aws_budgets_budget" "lab_guardrail" {
   }
 }
 
-# Incident-responder role (assignment pack 9.1).
-# Scenario 1.1 is executed while working ONLY as this role. The fault injection
-# attaches a region-deny inline policy to it (see phase-1/scenario-1.1/chaos),
-# so it is deliberately separate from the admin/workstation identity.
+# Incident-responder role for DR drills. Kept separate from the admin identity
+# so fault injection can attach a region-deny policy to it
+# (phase-1/scenario-1.1/chaos).
 resource "aws_iam_role" "incident_responder" {
   name                 = "${var.project}-incident-responder"
   description          = "DR lab incident responder. Assumed from the workstation role."

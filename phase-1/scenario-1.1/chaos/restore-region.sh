@@ -2,7 +2,7 @@
 #
 # Scenario 1.1 - undo inject-region-outage.sh and bring Mumbai back.
 #
-# Use it to abort the exercise, or later for failback (Scenario 1.4).
+# Use it to abort the exercise or as part of a planned failback.
 # WARNING: if Singapore is already serving traffic, bringing Mumbai back
 # creates a second writable database (split brain). Fence Mumbai first.
 #

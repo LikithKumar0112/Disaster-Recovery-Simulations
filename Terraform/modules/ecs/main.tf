@@ -45,7 +45,7 @@ resource "aws_cloudwatch_log_group" "app" {
   retention_in_days = var.log_retention_in_days
 }
 
-#IAM
+# IAM
 
 data "aws_iam_policy_document" "ecs_assume" {
   statement {
@@ -124,7 +124,7 @@ resource "aws_iam_role_policy" "task_ecs_exec" {
   })
 }
 
-#task defination
+# Task definition
 
 resource "aws_ecs_task_definition" "app" {
   family                   = "${local.name_prefix}-app"
@@ -177,7 +177,7 @@ resource "aws_ecs_task_definition" "app" {
   }
 }
 
-#service
+# Service
 
 resource "aws_ecs_service" "app" {
   name            = "${local.name_prefix}-app"
@@ -205,7 +205,7 @@ resource "aws_ecs_service" "app" {
 
   health_check_grace_period_seconds = 60
 
-  #zero downtime rolling deploys
+  # Zero-downtime rolling deploys
   deployment_minimum_healthy_percent = 100
   deployment_maximum_percent         = 200
 
@@ -228,7 +228,7 @@ resource "aws_ecs_service" "app" {
   depends_on = [var.listener_arn]
 }
 
-#autoscaling" target CPU ~60%
+# Autoscaling: target tracking on CPU
 
 resource "aws_appautoscaling_target" "app" {
   max_capacity       = var.max_capacity

@@ -35,11 +35,6 @@ variable "app_port" {
   default     = 8080
 }
 
-variable "app_image" {
-  description = "The Docker image for the application"
-  type        = string
-}
-
 variable "desired_count" {
   description = "The desired number of ECS tasks"
   type        = number

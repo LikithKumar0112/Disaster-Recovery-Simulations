@@ -76,7 +76,7 @@ module "ecs" {
   # From the secret *version*, so tasks only start once the secret has a value.
   db_secret_arn = aws_secretsmanager_secret_version.db_master.secret_arn
 
-  # ECS Exec for controlled data operations (failback order merge, SIM-1.3).
+  # ECS Exec, for one-off data operations from inside the VPC (e.g. failback merges).
   enable_execute_command = true
 }
 
