@@ -1,0 +1,45 @@
+2026-12-16T15:05:13Z TEARDOWN approved by owner: destroy all project stacks; keep 1 final snapshot, GitHub OIDC provider + deploy roles, octabyte-tfstate bucket; delete old Oct snapshots
+2026-12-16T15:05:17Z started both DBs (Singapore: final snapshot; Mumbai: disable deletion protection). No app tasks running in either region
+2026-12-16T15:05:27Z state backups taken: /root/tfstate-backups/pre-teardown/
+Apply complete! Resources: 0 added, 0 changed, 4 destroyed.
+2026-12-16T15:07:21Z dns stack destroyed
+2026-12-16T15:07:35Z emptied s3://octabyte-uploads-aps1-897545289989: 1 object versions removed
+2026-12-16T15:07:40Z emptied s3://octabyte-uploads-apse1-897545289989: 1 object versions removed
+2026-12-16T15:07:45Z emptied s3://octabyte-production-alb-logs-897545289989: 241 object versions removed
+2026-12-16T15:07:50Z emptied s3://octabyte-dr-alb-logs-897545289989: 71 object versions removed
+2026-12-16T15:07:56Z ECR octabyte-assignment-ecr-repo (ap-south-1): deleted 2 images, remaining 0
+2026-12-16T15:08:00Z ECR octabyte-assignment-ecr-repo (ap-southeast-1): deleted 1 images, remaining 0
+2026-12-16T15:08:04Z ECR octabyte-assignment-dr (ap-southeast-1): deleted 1 images, remaining 0
+2026-12-16T15:08:12Z snapshot my-project-staging-final-snapshot (ap-south-1): deleted
+2026-12-16T15:08:14Z snapshot octabyte-production-db-snapshot (ap-south-1): deleted
+2026-12-16T15:08:15Z snapshot octabyte-production-final-snapshot (ap-south-1): deleted
+2026-12-16T15:08:17Z snapshot octabyte-staging-final-snapshot (ap-south-1): deleted
+2026-12-16T15:08:18Z snapshot octabyte-prod-pre-incident-20261216-0809 (ap-south-1): deleted
+2026-12-16T15:08:19Z snapshot octabyte-prod-pre-incident-20261216-0809 (ap-southeast-1): deleted
+2026-12-16T15:08:21Z snapshot octabyte-dr-baseline-20261215 (ap-southeast-1): deleted
+2026-12-16T15:08:22Z snapshot octabyte-dr-db-final-20261216 (ap-southeast-1): deleted
+2026-12-16T15:08:24Z snapshot octabyte-dr-db-pre-replica-20261216 (ap-southeast-1): deleted
+2026-12-16T15:10:39Z FINAL snapshot requested: octabyte-final-all-orders-20261216 (Singapore = promoted primary, all orders)
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+2026-12-16T15:12:38Z Mumbai: deletion protection now False
+2026-12-16T15:13:16Z FINAL snapshot AVAILABLE: octabyte-final-all-orders-20261216 (20 True GB/encrypted)
+2026-12-16T15:13:46Z terraform destroy (dr): 72 resources
+2026-12-16T15:14:15Z terraform destroy (production): 76 resources
+Apply complete! Resources: 0 added, 0 changed, 76 destroyed.
+2026-12-16T15:17:17Z production destroy exit=0
+Error: deleting Security Group (sg-04ac35b7621a46522): operation error EC2: DeleteSecurityGroup, https response error StatusCode: 400, RequestID: 929979ee-2a6f-414f-b09e-58e134a4b36d, api error DependencyViolation: resource sg-04ac35b7621a46522 has a dependent object
+2026-12-16T15:29:52Z dr destroy exit=1
+2026-12-16T15:37:36Z deleted unmanaged sg-0e5d8391977ad4410 (octabyte-dr-restore-db-sg, temporary SG from an earlier restore; referenced the app SG and blocked its deletion)
+Apply complete! Resources: 0 added, 0 changed, 2 destroyed.
+2026-12-16T15:37:42Z dr destroy retry (SG held by a Fargate ENI that had not yet been released)
+2026-12-16T15:38:52Z dr destroy complete (0 resources in state)
+2026-12-16T15:38:59Z emptied s3://octabyte-tfstate-apse1-897545289989 (DR/DNS state, all versions; final empty states saved to /root/tfstate-backups/post-teardown/)
+Apply complete! Resources: 0 added, 0 changed, 9 destroyed.
+2026-12-16T15:39:50Z shared: destroyed incident-responder role + DR state bucket. KEPT: GitHub OIDC provider, deploy roles + policies, ECR repo octabyte-assignment-ecr-repo (empty, needed by deploy-role policies), budgets, octabyte-tfstate
+2026-12-16T15:40:58Z deleted AWS-created log group /aws/ecs/containerinsights/octabyte-production-ecs-cluster/performance (ap-south-1)
+2026-12-16T15:41:00Z deleted AWS-created log group /aws/ecs/containerinsights/octabyte-staging-ecs-cluster/performance (ap-south-1)
+2026-12-16T15:41:01Z deleted AWS-created log group /aws/rds/instance/octabyte-production-db-restored/postgresql (ap-south-1)
+2026-12-16T15:41:02Z deleted AWS-created log group /aws/rds/instance/octabyte-production-db/postgresql (ap-south-1)
+2026-12-16T15:41:04Z deleted AWS-created log group /aws/rds/instance/octabyte-staging-db/postgresql (ap-south-1)
+2026-12-16T15:41:05Z deleted AWS-created log group /aws/ecs/containerinsights/octabyte-dr-ecs-cluster/performance (ap-southeast-1)
+2026-12-16T15:41:06Z deleted AWS-created log group /aws/rds/instance/octabyte-dr-db/postgresql (ap-southeast-1)
