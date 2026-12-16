@@ -26,7 +26,7 @@ flowchart LR
   end
 ```
 
-**After failover**: the app tier was rebuilt in Singapore; Mumbai is unreachable and not yet fenced.
+**After failover**: the app tier was rebuilt in Singapore. When Mumbai became reachable again it was verified fenced (ECS 0, RDS stopped).
 
 ```mermaid
 flowchart LR
@@ -143,3 +143,13 @@ These are implemented in Scenario 1.3.
 | `terraform/README.md` | The Terraform changes this scenario made (code lives in `/Terraform`) | After |
 
 The measurement tools themselves are in [`../tools/`](../tools/).
+
+## Current state (after close-out, 2026-12-16 11:10 UTC)
+
+- **Singapore is the primary.** DNS points there, in code and in Route 53. Stable since recovery:
+  77 health checks and 228 writes, 0 failures.
+- **Mumbai is fenced**: ECS 0/0, RDS stopped. ⚠️ AWS auto-starts the stopped RDS around
+  **2026-12-23 08:46 UTC**. Do not run `terraform apply` in `Terraform/envs/production`: it would scale ECS back to 2.
+- **221 lost orders** are still only in the Mumbai database; reconciled during the planned failback (Scenario 1.4).
+- DR Terraform state lives in `s3://octabyte-tfstate-apse1-897545289989` (Singapore); the old Mumbai copy is
+  renamed `…STALE-before-SIM-1.1-do-not-use`.

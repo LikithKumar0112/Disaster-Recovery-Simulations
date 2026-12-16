@@ -205,9 +205,9 @@ clients have already cached the old answer with the old TTL.
 
 | # | Action | Type | Owner | Due | Ticket |
 |---|---|---|---|---|---|
-| 1 | Fence Mumbai: ECS 0 + autoscaling 0/0, lock RDS security group, before RDS auto-start (~2026-12-23) | mitigate | Likith Kumar | as soon as ap-south-1 is reachable | SIM-1.1-A1 |
-| 2 | Bring the DNS record back under code (`envs/dns` pointing to Singapore) and import the manual state bucket into Terraform | mitigate | Likith Kumar | 2026-12-17 | SIM-1.1-A2 |
-| 3 | Reconcile the 221 lost orders from the Mumbai DB into Singapore with their original ids | mitigate | Likith Kumar | after A1 | SIM-1.1-A3 |
+| 1 | Fence Mumbai: ECS 0 + autoscaling 0/0, RDS stopped. **Verified 2026-12-16 11:08.** Open: RDS auto-starts ~2026-12-23 08:46 UTC; must be handled (stop again or fail back) before then | mitigate | Likith Kumar | 2026-12-23 | SIM-1.1-A1 |
+| 2 | Bring the DNS record back under code. **Done 2026-12-16 11:08** (`envs/dns` → Singapore, no drift). Remaining: manage the manual state bucket from code | mitigate | Likith Kumar | Scenario 1.3 | SIM-1.1-A2 |
+| 3 | Reconcile the 221 lost orders from the Mumbai DB into Singapore with their original ids. **Deferred to the planned failback (Scenario 1.4)** to avoid running two live databases | mitigate | Likith Kumar | Scenario 1.4 | SIM-1.1-A3 |
 | 4 | Separate Terraform backend per region; DR state must not depend on the primary | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A4 |
 | 5 | ECR cross-region replication | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A5 |
 | 6 | RDS cross-region automated backup replication or read replica (target RPO 5 min) | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A6 |

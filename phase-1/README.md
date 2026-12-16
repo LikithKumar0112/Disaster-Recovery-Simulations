@@ -5,7 +5,7 @@
 
 | Scenario | Status | Result |
 |---|---|---|
-| [1.1 Single-region environment failure](scenario-1.1/) | Failover done; documents drafted | RTO 1 h 44 min 30 s, RPO 36 min 50 s |
+| [1.1 Single-region environment failure](scenario-1.1/) | Done (reconciliation deferred to 1.4) | RTO 1 h 44 min 30 s, RPO 36 min 50 s |
 | 1.2 Data corruption and point-in-time recovery | Not started | |
 | 1.3 Warm standby with automated failover | Not started | Target RTO 30 min / RPO 5 min |
 | 1.4 Game day: failover and failback | Not started | |
