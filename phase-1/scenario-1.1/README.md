@@ -72,6 +72,8 @@ Evidence: [`dependency-matrix.md`](dependency-matrix.md), [`incident-log.md`](in
 | Orders lost | n/a | **221** (ids 59-279), recoverable from the Mumbai DB | `evidence/dr-restored-items.json` |
 | Validation before DNS switch | n/a | H1-H6 all passed | [`validation.md`](validation.md) |
 
+![RTO/RPO timeline built from the synthetic monitor and write generator CSVs](evidence/rto-timeline.png)
+
 Breakdown of where the time went: [`rto-rpo.md`](rto-rpo.md). Over half of the RTO was triage and inventory.
 
 ## Preventive engineering
@@ -139,6 +141,7 @@ These are implemented in Scenario 1.3.
 | `triage-outside.txt` | dig + curl output from the outside check | During |
 | `dependency-checks.txt` | Output of `dependency-checks.sh` | During |
 | `dr-validation.txt` | Validation command output | During |
+| `rto-timeline.png` | Chart of the outage built from the two CSVs (`../tools/rto_timeline_chart.py`) | After |
 | `dr-restored-items.json` | All rows in the restored DB before any new write (`max(id)` = 58) | During |
 | `terraform/README.md` | The Terraform changes this scenario made (code lives in `/Terraform`) | After |
 
