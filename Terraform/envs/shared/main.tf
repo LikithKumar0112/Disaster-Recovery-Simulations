@@ -158,3 +158,66 @@ resource "aws_budgets_budget" "lab_guardrail" {
     subscriber_email_addresses = [var.budget_alert_email]
   }
 }
+
+# Incident-responder role (assignment pack 9.1).
+# Scenario 1.1 is executed while working ONLY as this role. The fault injection
+# attaches a region-deny inline policy to it (see phase-1/scenario-1.1/chaos),
+# so it is deliberately separate from the admin/workstation identity.
+resource "aws_iam_role" "incident_responder" {
+  name                 = "${var.project}-incident-responder"
+  description          = "DR lab incident responder. Assumed from the workstation role."
+  max_session_duration = 3600 # role chaining from an instance role is capped at 1 h anyway
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Allow"
+        Principal = { AWS = var.responder_trusted_role_arns }
+        Action    = "sts:AssumeRole"
+      }
+    ]
+  })
+}
+
+# Broad rights: the responder must be able to rebuild network, IAM, ECS, RDS,
+# ALB and DNS in the DR region from Terraform.
+resource "aws_iam_role_policy_attachment" "incident_responder_admin" {
+  role       = aws_iam_role.incident_responder.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
+# Guard: an explicit Deny beats AdministratorAccess. Stops the responder from
+# removing the injected region-deny policy (or editing the workstation role),
+# which would make the simulation meaningless.
+resource "aws_iam_role_policy" "incident_responder_self_protection" {
+  name = "deny-self-and-admin-role-modification"
+  role = aws_iam_role.incident_responder.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "DenyEditingResponderAndAdminRoles"
+        Effect = "Deny"
+        Action = [
+          "iam:PutRolePolicy",
+          "iam:DeleteRolePolicy",
+          "iam:AttachRolePolicy",
+          "iam:DetachRolePolicy",
+          "iam:UpdateAssumeRolePolicy",
+          "iam:PutRolePermissionsBoundary",
+          "iam:DeleteRolePermissionsBoundary",
+          "iam:UpdateRole",
+          "iam:DeleteRole",
+          "iam:TagRole",
+          "iam:UntagRole",
+        ]
+        Resource = concat(
+          [aws_iam_role.incident_responder.arn],
+          var.responder_trusted_role_arns,
+        )
+      }
+    ]
+  })
+}

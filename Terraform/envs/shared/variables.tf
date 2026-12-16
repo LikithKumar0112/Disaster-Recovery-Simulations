@@ -32,3 +32,8 @@ variable "budget_alert_email" {
   description = "Email address that receives budget alerts"
   type        = string
 }
+
+variable "responder_trusted_role_arns" {
+  description = "IAM role ARNs allowed to assume the incident-responder role (the lab workstation)"
+  type        = list(string)
+}

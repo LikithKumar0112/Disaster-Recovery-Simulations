@@ -9,3 +9,7 @@ output "github_oidc_provider_arn" {
 output "github_deploy_role_arns" {
   value = { for env, role in aws_iam_role.deploy : env => role.arn }
 }
+
+output "incident_responder_role_arn" {
+  value = aws_iam_role.incident_responder.arn
+}
