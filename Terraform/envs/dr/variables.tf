@@ -110,3 +110,9 @@ variable "dr_app_stack_enabled" {
   type        = bool
   default     = true
 }
+
+variable "db_snapshot_identifier" {
+  description = "DB snapshot in this region to restore the DR database from (null = empty database)"
+  type        = string
+  default     = null
+}

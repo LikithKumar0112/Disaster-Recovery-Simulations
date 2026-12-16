@@ -52,6 +52,7 @@ resource "aws_db_instance" "this" {
   db_name                     = var.db_name
   username                    = var.db_username
   manage_master_user_password = true
+  snapshot_identifier         = var.snapshot_identifier
   db_subnet_group_name        = aws_db_subnet_group.this.name
   vpc_security_group_ids      = [var.db_sg_id]
   parameter_group_name        = aws_db_parameter_group.this.name

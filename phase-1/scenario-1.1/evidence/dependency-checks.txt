@@ -1,0 +1,83 @@
+Dependency checks - Wed Dec 16 09:44:07 UTC 2026 - arn:aws:sts::897545289989:assumed-role/octabyte-assignment-incident-responder/incident-responder
+
+=== 1 Network: VPCs in Singapore
+--- 09:44:09 UTC: aws ec2 describe-vpcs --region ap-southeast-1 --query Vpcs[].[VpcId,CidrBlock,Tags[?Key==`Name`]|[0].Value] --output text
+vpc-06a7c84ba4ceea1b8	172.31.0.0/16	None
+vpc-0fe31c8fd1ed8b291	10.30.0.0/16	octabyte-dr-vpc
+--- exit code: 0
+
+=== 2 Compute: ECS clusters in Singapore
+--- 09:44:11 UTC: aws ecs list-clusters --region ap-southeast-1
+{
+    "clusterArns": []
+}
+--- exit code: 0
+
+=== 3a Container image: Singapore ECR
+--- 09:44:12 UTC: aws ecr describe-images --region ap-southeast-1 --repository-name octabyte-assignment-dr
+{
+    "imageDetails": []
+}
+--- exit code: 0
+
+=== 3b Container image: Mumbai ECR
+--- 09:44:14 UTC: aws ecr describe-images --region ap-south-1 --repository-name octabyte-assignment-ecr-repo
+
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the DescribeImages operation: User: arn:aws:sts::897545289989:assumed-role/octabyte-assignment-incident-responder/incident-responder is not authorized to perform: ecr:DescribeImages on resource: arn:aws:ecr:ap-south-1:897545289989:repository/octabyte-assignment-ecr-repo with an explicit deny in an identity-based policy
+--- exit code: 254
+
+=== 4 Secrets: Singapore Secrets Manager
+--- 09:44:15 UTC: aws secretsmanager list-secrets --region ap-southeast-1 --query SecretList[].Name
+[]
+--- exit code: 0
+
+=== 5 Database: snapshots in Singapore
+--- 09:44:16 UTC: aws rds describe-db-snapshots --region ap-southeast-1 --snapshot-type manual --query DBSnapshots[].[DBSnapshotIdentifier,OriginalSnapshotCreateTime,Status] --output text
+octabyte-dr-baseline-20261215	2026-12-15T15:12:00.538000+00:00	available
+octabyte-dr-db-final-20261216	2026-12-16T07:52:49.728000+00:00	available
+octabyte-prod-pre-incident-20261216-0809	2026-12-16T08:09:47.810000+00:00	available
+--- exit code: 0
+
+=== 6 Object storage: S3 buckets
+--- 09:44:18 UTC: aws s3 ls
+2026-09-16 18:09:23 analytics-tf-state-897545289989
+2026-09-06 12:37:05 capstone-tf-bucket
+2026-12-15 18:00:46 octabyte-production-alb-logs-897545289989
+2026-10-02 10:53:05 octabyte-tfstate
+--- exit code: 0
+
+=== 7 DNS: api record in Route 53
+--- 09:44:19 UTC: aws route53 list-resource-record-sets --hosted-zone-id Z05160452TVCRLHPWGEY6 --query ResourceRecordSets[?Name=='api.octabyte-drlab.test.']
+[
+    {
+        "Name": "api.octabyte-drlab.test.",
+        "Type": "CNAME",
+        "TTL": 300,
+        "ResourceRecords": [
+            {
+                "Value": "octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com"
+            }
+        ]
+    }
+]
+--- exit code: 0
+
+=== 8a Terraform state: state bucket (ap-south-1)
+--- 09:44:20 UTC: aws s3 ls s3://octabyte-tfstate/ --region ap-south-1
+
+aws: [ERROR]: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: User: arn:aws:sts::897545289989:assumed-role/octabyte-assignment-incident-responder/incident-responder is not authorized to perform: s3:ListBucket on resource: "arn:aws:s3:::octabyte-tfstate" with an explicit deny in an identity-based policy
+--- exit code: 254
+
+=== 8b Terraform state: can we plan the DR environment?
+--- 09:44:21 UTC: terraform -chdir=/root/capstones/octabyte-assignment/phase-1/scenario-1.1/../../Terraform/envs/dr plan -input=false -lock=false -no-color
+
+Error: Unable to access object "dr/terraform.tfstate" in S3 bucket "octabyte-tfstate": operation error S3: HeadObject, https response error StatusCode: 403, RequestID: 7GGRFMYK1G0022MA, HostID: K1b4WpVxAOIVvj/rYdZWPAYNkklUWs8Fpw+uKXfeGSGJ1pkLBPnoEmAEK/+4YyHuWiK70Is96nIAj0rc8WqWYRCiQvxl/5qt, api error Forbidden: Forbidden
+
+--- exit code: 1
+
+=== 9 IAM: DR ECS roles
+--- 09:44:24 UTC: aws iam list-roles --query Roles[?starts_with(RoleName,'octabyte-dr')].RoleName
+[
+    "octabyte-dr-vpc-flow-logs"
+]
+--- exit code: 0

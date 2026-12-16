@@ -1,0 +1,17 @@
+# DR validation 2026-12-16T10:13:27Z against http://octabyte-dr-alb-1288712669.ap-southeast-1.elb.amazonaws.com
+## H1 /ready
+{"status":"ready"}
+HTTP 200 0.501438s
+## H2 read path (before any new write)
+HTTP 200 0.519356s
+restored rows=58 max(id)=58 max(created_at)=2026-12-16 08:09:40.507805+00:00 newest name=ORDER-000001-85b1ae
+seed ids 8-57 all present: True
+## H3 write path
+{"id":74,"name":"DR-VALIDATION-WRITE","created_at":"2026-12-16 10:13:36.750230+00:00"}
+HTTP 201
+## H4/H5 20 x /ready
+checks=20 failures=0 p50=475ms p95=519ms max=528ms
+## H6 targets
+10.30.23.201	healthy
+## secret (blocker 3)
+rds!db-7b2acb0f-f511-4878-b7bc-4de8573d1aa5	rds

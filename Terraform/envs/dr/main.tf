@@ -62,6 +62,7 @@ module "rds" {
   backup_retention_days = var.db_backup_retention_days
   deletion_protection   = var.db_deletion_protection
   skip_final_snapshot   = var.db_skip_final_snapshot
+  snapshot_identifier   = var.db_snapshot_identifier
 }
 
 module "ecs" {
