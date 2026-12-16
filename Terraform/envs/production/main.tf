@@ -70,6 +70,9 @@ module "ecs" {
   db_port               = module.rds.db_port
   db_name               = module.rds.db_name
   db_secret_arn         = module.rds.master_user_secret_arn
+
+  # ECS Exec for controlled data operations (failback order merge, SIM-1.3).
+  enable_execute_command = true
 }
 
 module "monitoring" {

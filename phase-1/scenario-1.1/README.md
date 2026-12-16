@@ -147,6 +147,9 @@ These are implemented in Scenario 1.3.
 
 The measurement tools themselves are in [`../tools/`](../tools/).
 
+> **Update 2026-12-16 12:07 UTC:** planned failback to Mumbai completed with no data loss; the 221 orders were
+> recovered. See [`../scenario-1.3/failback.md`](../scenario-1.3/failback.md). The section below is the state at 1.1 close-out.
+
 ## Current state (after close-out, 2026-12-16 11:10 UTC)
 
 - **Singapore is the primary.** DNS points there, in code and in Route 53. Stable since recovery:
