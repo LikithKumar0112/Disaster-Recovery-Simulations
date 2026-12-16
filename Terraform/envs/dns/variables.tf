@@ -15,13 +15,18 @@ variable "zone_name" {
   type        = string
 }
 
-variable "api_target_dns" {
-  description = "DNS name of the load balancer currently serving api.<zone>. Changing this is the manual DNS failover step."
+variable "primary_target_dns" {
+  description = "ALB DNS name of the primary region. Also the target of the Route 53 health check."
+  type        = string
+}
+
+variable "secondary_target_dns" {
+  description = "ALB DNS name of the DR region, served when the primary health check fails."
   type        = string
 }
 
 variable "api_record_ttl" {
-  description = "TTL (seconds) of the api record. Resolvers may serve the old answer for up to this long after a change."
+  description = "TTL (seconds) of the api records. Resolvers may serve the old answer for up to this long after a failover."
   type        = number
-  default     = 300
+  default     = 60
 }
