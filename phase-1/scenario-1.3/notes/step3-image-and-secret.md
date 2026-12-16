@@ -1,7 +1,7 @@
 # Step 3: image and credentials available in the DR region
 
-Done 2026-12-16. Log: [`evidence/step3.log`](evidence/step3.log). Impact measured with a 5-second synthetic
-check: [`evidence/secret-switch-synthetic.csv`](evidence/secret-switch-synthetic.csv).
+Done 2026-12-16. Log: [`evidence/step3.log`](../evidence/step3.log). Impact measured with a 5-second synthetic
+check: [`evidence/secret-switch-synthetic.csv`](../evidence/secret-switch-synthetic.csv).
 
 ## What changed (all Terraform, `envs/production`)
 

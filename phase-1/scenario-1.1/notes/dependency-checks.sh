@@ -12,7 +12,7 @@ if [[ "${AWS_PROFILE:-}" != "responder" ]]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-OUT="$SCRIPT_DIR/evidence/dependency-checks.txt"
+OUT="$SCRIPT_DIR/../evidence/dependency-checks.txt"
 DR="ap-southeast-1"
 PRIMARY="ap-south-1"
 
@@ -62,7 +62,7 @@ check "8a Terraform state: state bucket (ap-south-1)" \
   aws s3 ls s3://octabyte-tfstate/ --region "$PRIMARY"
 
 check "8b Terraform state: can we plan the DR environment?" \
-  terraform -chdir="$SCRIPT_DIR/../../Terraform/envs/dr" plan -input=false -lock=false -no-color
+  terraform -chdir="$SCRIPT_DIR/../../../Terraform/envs/dr" plan -input=false -lock=false -no-color
 
 check "9 IAM: DR ECS roles" \
   aws iam list-roles --query "Roles[?starts_with(RoleName,'octabyte-dr')].RoleName"

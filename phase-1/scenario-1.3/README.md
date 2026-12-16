@@ -59,14 +59,14 @@ the primary.
 
 | Step | Change | Detail |
 |---|---|---|
-| 1 | Planned failback to Mumbai; 221 lost orders recovered | [`failback.md`](failback.md) |
+| 1 | Planned failback to Mumbai; 221 lost orders recovered | [`failback.md`](notes/failback.md) |
 | 2 | Terraform state per region (`use_lockfile`), Singapore bucket in code | [ADR](adr-001-dr-strategy.md#implementation-note-terraform-state-and-locking-done-2026-12-16) |
-| 3 | ECR replication; DB password in our own secret, replicated, write-only (never in state) | [`step3-image-and-secret.md`](step3-image-and-secret.md) |
-| 4 | Cross-region read replica, DR app on the replicated image and secret, S3 uploads replication | [`step4-warm-standby.md`](step4-warm-standby.md) |
-| 5 | Route 53 failover records + health check on `/ready`, TTL 300 → 60 s | [`step5-dns-failover.md`](step5-dns-failover.md) |
+| 3 | ECR replication; DB password in our own secret, replicated, write-only (never in state) | [`step3-image-and-secret.md`](notes/step3-image-and-secret.md) |
+| 4 | Cross-region read replica, DR app on the replicated image and secret, S3 uploads replication | [`step4-warm-standby.md`](notes/step4-warm-standby.md) |
+| 5 | Route 53 failover records + health check on `/ready`, TTL 300 → 60 s | [`step5-dns-failover.md`](notes/step5-dns-failover.md) |
 | 6 | Re-test with runbook v2, measured | [`incident-log.md`](incident-log.md), [`runbook-v2.md`](runbook-v2.md) |
 
-Strategy choice and costs: [`adr-001-dr-strategy.md`](adr-001-dr-strategy.md), [`cost-estimate.md`](cost-estimate.md).
+Strategy choice and costs: [`adr-001-dr-strategy.md`](adr-001-dr-strategy.md), [`cost-estimate.md`](notes/cost-estimate.md).
 
 ## Findings worth knowing
 
@@ -120,14 +120,22 @@ write forwarding or an active-active design), at much higher cost.
   back automatically if Mumbai looks healthy. Fencing and making Singapore primary in code are part of the
   runbook for that reason.
 
-## Evidence
+## Files
 
-| What | Where |
+**Read these** (the deliverables):
+
+| File | What it is |
 |---|---|
-| Raw measurements | `evidence/synthetic.csv`, `evidence/writes.csv`, `evidence/replica-before-promotion.txt` |
-| Logs per step | `evidence/failback.log`, `step3.log`, `step4.log`, `step5.log`, `injection.log`, `closeout.log` |
-| Screenshots | `evidence/screenshots/`: Route 53 health check (01), failover records after close-out, both pointing at Singapore (02, 03), RDS promotion events (04), ALB metrics Mumbai / Singapore (05, 06) |
-| Chart | `evidence/rto-timeline.png` (from `../tools/rto_timeline_chart.py` + `evidence/chart-config.json`) |
+| [`adr-001-dr-strategy.md`](adr-001-dr-strategy.md) | Architecture decision: why warm standby, options compared with cost and RTO/RPO |
+| [`runbook-v2.md`](runbook-v2.md) | The failover runbook used in the re-test |
+| [`incident-log.md`](incident-log.md) | Re-test timeline, minute by minute |
+
+**Supporting material:**
+
+| Folder | What's in it |
+|---|---|
+| [`notes/`](notes/) | How each piece was built, in order: [failback](notes/failback.md), [image + secret](notes/step3-image-and-secret.md), [warm standby](notes/step4-warm-standby.md), [DNS failover](notes/step5-dns-failover.md), [cost estimate](notes/cost-estimate.md) |
+| [`evidence/`](evidence/) | Raw data: `synthetic.csv`, `writes.csv`, `replica-before-promotion.txt`, one log per step, the chart, and `screenshots/` (Route 53 health check, failover records, RDS promotion events, ALB metrics in both regions) |
 
 ## What I'd do differently in real production
 
@@ -135,3 +143,8 @@ write forwarding or an active-active design), at much higher cost.
 - Put a heartbeat writer on the primary so replica-lag alerts mean something.
 - Use credential rotation with overlapping users so a password change never breaks running tasks.
 - Consider Aurora Global Database if the business needs write RTO in minutes without a human.
+
+## After the project
+
+The whole lab was torn down once the write-up was done; one final database snapshot was kept. See
+[`../teardown/`](../teardown/).

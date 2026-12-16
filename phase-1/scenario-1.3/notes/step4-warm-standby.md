@@ -1,6 +1,6 @@
 # Step 4: warm standby in Singapore
 
-Done 2026-12-16. Log: [`evidence/step4.log`](evidence/step4.log).
+Done 2026-12-16. Log: [`evidence/step4.log`](../evidence/step4.log).
 
 ## What runs in Singapore now
 

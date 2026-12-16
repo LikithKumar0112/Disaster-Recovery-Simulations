@@ -1,7 +1,7 @@
 # Planned failback: Singapore → Mumbai (step 1 of Scenario 1.3)
 
 Done 2026-12-16 as a planned maintenance, before building the warm standby. Full timestamped record:
-[`evidence/failback.log`](evidence/failback.log).
+[`evidence/failback.log`](../evidence/failback.log).
 
 ## Why a planned failback (and not a re-run of the failover in reverse)
 

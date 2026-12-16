@@ -3,7 +3,7 @@
 Raw evidence: `evidence/synthetic.csv`, `evidence/writes.csv`, `evidence/dr-restored-items.json`.
 Policy (ShopKart DR policy): **RTO 4 h / RPO 1 h**.
 
-![RTO/RPO timeline](evidence/rto-timeline.png)
+![RTO/RPO timeline](../evidence/rto-timeline.png)
 
 ## Inputs (UTC, 2026-12-16)
 

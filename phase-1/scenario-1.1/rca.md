@@ -44,7 +44,7 @@ and restoring a database snapshot. Service was restored at 10:31 UTC, after **1 
 | 10:31:20 | **Recovered**: first successful synthetic check via Singapore |
 | 10:31:50 | Writes flowing again (id 1000000) |
 
-Full detail: [`incident-log.md`](incident-log.md). Time breakdown: [`rto-rpo.md`](rto-rpo.md).
+Full detail: [`incident-log.md`](incident-log.md). Time breakdown: [`rto-rpo.md`](notes/rto-rpo.md).
 
 ## Root cause and contributing factors
 

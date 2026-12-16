@@ -1,6 +1,6 @@
 # Step 5: automatic DNS failover
 
-Done 2026-12-16. Log: [`evidence/step5.log`](evidence/step5.log). Code: `Terraform/envs/dns/main.tf`
+Done 2026-12-16. Log: [`evidence/step5.log`](../evidence/step5.log). Code: `Terraform/envs/dns/main.tf`
 (state in the Singapore bucket).
 
 ## How it works
