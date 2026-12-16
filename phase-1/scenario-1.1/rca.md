@@ -83,8 +83,14 @@ interesting question is why recovery took 1 h 44 min and lost 37 minutes of orde
 ## Detection
 
 - **How we found out:** the synthetic monitor failed within 20 s; the ALB 5xx alarm emailed within about a minute.
-- **How we should have found out:** the same. Detection worked well.
+- **How we should have found out:** the same, but the page should have stayed open.
 - **Time to detect:** 20 s (synthetic), ~1 min (page).
+- **Finding (from the alarm email, found after the incident):** the alarm went back to **OK at 08:55:57**, nine
+  minutes into an outage that lasted 1 h 44 min. With no healthy targets the ALB stopped publishing the
+  5xx-rate datapoints, and the alarm treats missing data as *not breaching*. An alarm that clears itself
+  while the site is down is worse than no alarm. Fix: alarm on `HealthyHostCount < 1` and on the external
+  synthetic check, and treat missing data as breaching for availability alarms.
+  (`evidence/screenshots/01-alarm-5xx-mumbai.png`, `02-alarm-email-ok-0855.png`)
 
 ## Response
 
@@ -216,6 +222,7 @@ clients have already cached the old answer with the old TTL.
 | 9 | Scripted recovery (stretch goal) and pre-written triage commands to cut triage time | mitigate | Likith Kumar | Scenario 1.3 | SIM-1.1-A9 |
 | 10 | Status updates on a timer; timestamp every command (`date -u`) | detect | Likith Kumar | next game day | SIM-1.1-A10 |
 | 11 | Pin transitive Python dependencies (lock file) so rebuilt images are reproducible | prevent | Likith Kumar | Scenario 1.3 | SIM-1.1-A11 |
+| 12 | Availability alarms: `HealthyHostCount < 1` + synthetic check, missing data = breaching (5xx alarm cleared itself at 08:55) | detect | Likith Kumar | next change | SIM-1.1-A12 |
 
 Full list with detail: [`preventive-changes.md`](preventive-changes.md).
 

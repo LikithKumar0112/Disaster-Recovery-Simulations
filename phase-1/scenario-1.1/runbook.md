@@ -1,3 +1,7 @@
+> ⚠️ **SUPERSEDED** by [`../scenario-1.3/runbook-v2.md`](../scenario-1.3/runbook-v2.md) (warm standby, automatic DNS failover).
+> Kept as the SIM-1.1 record. Do not use it during an incident: in the SIM-1.3 re-test following this page by
+> mistake cost ~10 minutes.
+
 # Runbook: regional failover, Mumbai (ap-south-1) → Singapore (ap-southeast-1)
 
 Version 1, corrected after SIM-1.1 (2026-12-16). Replaces the original one-liner

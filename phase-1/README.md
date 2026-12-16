@@ -7,7 +7,7 @@
 |---|---|---|
 | [1.1 Single-region environment failure](scenario-1.1/) | Done (reconciliation deferred to 1.4) | RTO 1 h 44 min 30 s, RPO 36 min 50 s |
 | 1.2 Data corruption and point-in-time recovery | Not started | |
-| [1.3 Warm standby with automated failover](scenario-1.3/) | In progress: steps 1-5 done; next: re-run the outage and measure | Target RTO 30 min / RPO 5 min |
+| [1.3 Warm standby with automated failover](scenario-1.3/) | Done | Read RTO 2 min 30 s, write RTO 21 min 30 s, RPO 0 s |
 | 1.4 Game day: failover and failback | Not started | |
 
 ## Folder layout

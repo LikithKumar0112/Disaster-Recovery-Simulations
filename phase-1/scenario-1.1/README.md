@@ -141,14 +141,16 @@ These are implemented in Scenario 1.3.
 | `triage-outside.txt` | dig + curl output from the outside check | During |
 | `dependency-checks.txt` | Output of `dependency-checks.sh` | During |
 | `dr-validation.txt` | Validation command output | During |
-| `rto-timeline.png` | Chart of the outage built from the two CSVs (`../tools/rto_timeline_chart.py`) | After |
+| `rto-timeline.png` | Chart of the outage built from the two CSVs (`../tools/rto_timeline_chart.py` + `chart-config.json`) | After |
+| `screenshots/` | Console captures: 5xx alarm (01), alarm email showing it cleared itself at 08:55 (02), ALB metrics Mumbai (03) and Singapore (04) | After (historical data) |
 | `dr-restored-items.json` | All rows in the restored DB before any new write (`max(id)` = 58) | During |
 | `terraform/README.md` | The Terraform changes this scenario made (code lives in `/Terraform`) | After |
 
 The measurement tools themselves are in [`../tools/`](../tools/).
 
-> **Update 2026-12-16 12:07 UTC:** planned failback to Mumbai completed with no data loss; the 221 orders were
-> recovered. See [`../scenario-1.3/failback.md`](../scenario-1.3/failback.md). The section below is the state at 1.1 close-out.
+> **Update:** planned failback to Mumbai completed (12:07 UTC) with no data loss and the 221 orders recovered
+> ([`../scenario-1.3/failback.md`](../scenario-1.3/failback.md)); Scenario 1.3 then rebuilt the DR design and
+> re-tested it ([`../scenario-1.3/`](../scenario-1.3/)). The section below is the state at 1.1 close-out only.
 
 ## Current state (after close-out, 2026-12-16 11:10 UTC)
 

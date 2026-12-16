@@ -1,6 +1,7 @@
 # ADR-001: DR strategy for ShopKart (Mumbai primary, Singapore DR)
 
-- **Status:** Proposed (2026-12-16)
+- **Status:** Accepted and implemented (2026-12-16). Measured in the re-test: read RTO 2 min 30 s, write RTO
+  21 min 30 s, RPO 0 s (see [`README.md`](README.md))
 - **Context source:** Scenario 1.1 measured RTO 1 h 44 min 30 s / RPO 36 min 50 s. Board target: **RTO 30 min /
   RPO 5 min**, DR budget ≈ ₹8,000/month.
 

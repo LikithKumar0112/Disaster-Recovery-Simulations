@@ -10,3 +10,4 @@ Apply complete! Resources: 0 added, 2 changed, 0 destroyed.
 2026-12-16T14:37:33Z DNS code = Singapore primary (health check on Singapore /ready, 16/16 healthy); drift exit=0 (0 = none)
 2026-12-16T14:37:33Z NEAR-MISS: -target on the records also applied their dependency (the health check), so phase A/B ran as one apply. No client reached Mumbai (synthetic + writes 14:34-14:37 all Singapore, 0 failures)
 2026-12-16T14:37:34Z generators stopped
+2026-12-16T14:59:17Z PAUSE (cost): Singapore ECS 0/0 and RDS stopped, pending teardown decision
