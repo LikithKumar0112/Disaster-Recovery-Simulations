@@ -109,3 +109,17 @@ variable "snapshot_identifier" {
   type        = string
   default     = null
 }
+
+variable "master_password_wo" {
+  description = "Master password, write-only (never stored in state). Leave null to let RDS manage the password."
+  type        = string
+  default     = null
+  sensitive   = true
+  ephemeral   = true
+}
+
+variable "master_password_wo_version" {
+  description = "Bump to push a new master_password_wo (rotation). null = RDS-managed password."
+  type        = number
+  default     = null
+}

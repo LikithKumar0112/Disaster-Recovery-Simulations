@@ -42,6 +42,10 @@ module "rds" {
   skip_final_snapshot   = var.db_skip_final_snapshot
   db_identifier         = var.db_identifier
   apply_immediately     = var.db_apply_immediately
+
+  # Self-managed master password (see db-secret.tf).
+  master_password_wo         = ephemeral.aws_secretsmanager_random_password.db_master.random_password
+  master_password_wo_version = var.db_password_version
 }
 
 module "ecs" {
@@ -69,7 +73,8 @@ module "ecs" {
   db_address            = module.rds.db_address
   db_port               = module.rds.db_port
   db_name               = module.rds.db_name
-  db_secret_arn         = module.rds.master_user_secret_arn
+  # From the secret *version*, so tasks only start once the secret has a value.
+  db_secret_arn = aws_secretsmanager_secret_version.db_master.arn
 
   # ECS Exec for controlled data operations (failback order merge, SIM-1.3).
   enable_execute_command = true

@@ -1,0 +1,16 @@
+2026-12-16T12:26:17Z terraform apply (production): self-managed DB secret with DR replica, ECR replication, apply_immediately=true for this run
+module.ecs.aws_ecs_task_definition.app: Destruction complete after 1s
+aws_ecr_replication_configuration.to_dr: Creation complete after 2s 
+aws_secretsmanager_secret.db_master: Creation complete after 1s 
+module.rds.aws_db_instance.this: Modifications complete after 1m33s 
+aws_secretsmanager_secret_version.db_master: Creation complete after 1s 
+module.ecs.aws_iam_role_policy.execution_read_db_secret: Modifications complete after 1s 
+module.ecs.aws_ecs_task_definition.app: Creation complete after 2s 
+Apply complete! Resources: 4 added, 2 changed, 1 destroyed.
+2026-12-16T12:28:04Z ECS stable on new task definition
+2026-12-16T12:28:24Z FINDING: service still on old task def (module ignores task_definition; old tasks hold the old password) -> 503 since ~12:27. Rolling to arn:aws:ecs:ap-south-1:897545289989:task-definition/octabyte-production-app:10
+2026-12-16T12:28:27Z update-service submitted
+2026-12-16T12:31:07Z ECS stable on octabyte-production-app:10
+2026-12-16T12:35:11Z FINDING: re-pushing existing tag 1308051 (same digest) did NOT replicate (ECR treats it as no-op)
+2026-12-16T12:35:13Z pushed same image as new tag release-1308051
+2026-12-16T12:35:55Z Singapore repo: release-1308051	sha256:b3a13fdcfa4794b5d0439335fee664a26772963e325bba79640da885d198ad8a
