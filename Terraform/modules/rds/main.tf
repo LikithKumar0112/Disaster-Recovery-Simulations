@@ -40,18 +40,22 @@ resource "aws_db_parameter_group" "this" {
   }
 }
 
+locals {
+  is_replica = var.replicate_source_db != null
+}
+
 resource "aws_db_instance" "this" {
   identifier                  = coalesce(var.db_identifier, "${local.name_prefix}-db")
   engine                      = "postgres"
-  engine_version              = var.engine_version
+  engine_version              = local.is_replica ? null : var.engine_version
   instance_class              = var.instance_class
   allocated_storage           = var.allocated_storage
   max_allocated_storage       = var.max_allocated_storage
   storage_type                = "gp3"
   storage_encrypted           = true
-  db_name                     = var.db_name
-  username                    = var.db_username
-  manage_master_user_password = var.master_password_wo_version == null ? true : null
+  db_name                     = local.is_replica ? null : var.db_name
+  username                    = local.is_replica ? null : var.db_username
+  manage_master_user_password = local.is_replica || var.master_password_wo_version != null ? null : true
   snapshot_identifier         = var.snapshot_identifier
   db_subnet_group_name        = aws_db_subnet_group.this.name
   vpc_security_group_ids      = [var.db_sg_id]
@@ -72,6 +76,11 @@ resource "aws_db_instance" "this" {
   # for read replicas, which RDS does not support with an RDS-managed secret).
   password_wo         = var.master_password_wo
   password_wo_version = var.master_password_wo_version
+
+  # Read replica mode (DR): copy of another instance, credentials come from the source.
+  # To promote: aws rds promote-read-replica, then set replicate_source_db = null.
+  replicate_source_db = var.replicate_source_db
+  kms_key_id          = var.kms_key_id
 
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
   performance_insights_enabled    = true

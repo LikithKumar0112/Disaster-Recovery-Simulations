@@ -74,7 +74,7 @@ module "ecs" {
   db_port               = module.rds.db_port
   db_name               = module.rds.db_name
   # From the secret *version*, so tasks only start once the secret has a value.
-  db_secret_arn = aws_secretsmanager_secret_version.db_master.arn
+  db_secret_arn = aws_secretsmanager_secret_version.db_master.secret_arn
 
   # ECS Exec for controlled data operations (failback order merge, SIM-1.3).
   enable_execute_command = true

@@ -30,6 +30,9 @@ alert_email = "Kumar452k@gmail.com"
 # sets this to true during the incident to rebuild the app tier from code.
 dr_app_stack_enabled = true
 
-# INCIDENT SIM-1.1: restore production data copied to Singapore before the outage
-# (data as of 2026-12-16 08:09:47.810 UTC).
-db_snapshot_identifier = "octabyte-prod-pre-incident-20261216-0809"
+# SIM-1.3 warm standby: read replica of the Mumbai primary.
+db_replicate_source_arn = "arn:aws:rds:ap-south-1:897545289989:db:octabyte-production-db-restored"
+
+# Replica of the production DB secret, and the replicated production image.
+db_secret_arn = "arn:aws:secretsmanager:ap-southeast-1:897545289989:secret:octabyte/production/db-master-1dntDi"
+app_image_tag = "release-1308051"

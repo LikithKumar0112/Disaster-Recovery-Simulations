@@ -123,3 +123,15 @@ variable "master_password_wo_version" {
   type        = number
   default     = null
 }
+
+variable "replicate_source_db" {
+  description = "Create this instance as a read replica of the given DB (ARN for cross-region). null = normal instance."
+  type        = string
+  default     = null
+}
+
+variable "kms_key_id" {
+  description = "KMS key for storage encryption. Required for an encrypted cross-region replica (key in this region)."
+  type        = string
+  default     = null
+}
