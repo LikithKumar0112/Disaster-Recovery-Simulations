@@ -9,3 +9,5 @@
 | Time (UTC) | Who | Event / observation / action | Evidence |
 |---|---|---|---|
 | | | | |
+
+ECISION: promote Singapore replica. Mumbai unreachable (ECS AccessDenied), no ETA, replica current (max id 1000254).

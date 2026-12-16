@@ -87,9 +87,10 @@ module "rds" {
   # Warm standby: read replica of the Mumbai primary (SIM-1.3).
   # Backup-and-restore fallback: set db_replicate_source_arn = null and
   # db_snapshot_identifier to a production snapshot copied to this region.
-  replicate_source_db = var.db_replicate_source_arn
-  kms_key_id          = var.db_replicate_source_arn == null ? null : data.aws_kms_alias.rds.target_key_arn
-  snapshot_identifier = var.db_snapshot_identifier
+  replicate_source_db  = var.db_replicate_source_arn
+  rds_managed_password = false # credentials come from the replicated production secret
+  kms_key_id           = var.db_replicate_source_arn == null ? null : data.aws_kms_alias.rds.target_key_arn
+  snapshot_identifier  = var.db_snapshot_identifier
 }
 
 module "ecs" {

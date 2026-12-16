@@ -135,3 +135,9 @@ variable "kms_key_id" {
   type        = string
   default     = null
 }
+
+variable "rds_managed_password" {
+  description = "Let RDS manage the master password when no write-only password is given. Set false for a promoted replica, which keeps the source's password (stored in a replicated secret)."
+  type        = bool
+  default     = true
+}

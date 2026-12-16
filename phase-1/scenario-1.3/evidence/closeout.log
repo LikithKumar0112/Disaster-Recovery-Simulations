@@ -1,0 +1,12 @@
+2026-12-16T14:31:44Z SIMULATION END: removed SimulateRegionOutage (restore-region.sh NOT used: would restart Mumbai = split brain)
+2026-12-16T14:31:48Z Mumbai before fencing: ECS 0	0, autoscaling 0	0, RDS available	0
+2026-12-16T14:31:50Z FENCE: Mumbai RDS stop requested (no replicas any more, so stopping is allowed). AWS auto-starts it after 7 days (~2026-12-23 14:3x UTC)
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+2026-12-16T14:34:56Z DR code = promoted primary; drift exit=0 (0 = none). Production code = fenced (0/0/0), drift none
+2026-12-16T14:34:56Z write via DR after apply: {"id":1000356,"name":"CLOSEOUT-CHECK","created_at":"2026-12-16 14:34:56.523280+00:00"} HTTP 201
+2026-12-16T14:35:19Z DNS phase A: PRIMARY record -> Singapore (health check still on fenced Mumbai = failing)
+Apply complete! Resources: 0 added, 2 changed, 0 destroyed.
+2026-12-16T14:36:02Z answer: octabyte-dr-alb-1288712669.ap-southeast-1.elb.amazonaws.com.
+2026-12-16T14:37:33Z DNS code = Singapore primary (health check on Singapore /ready, 16/16 healthy); drift exit=0 (0 = none)
+2026-12-16T14:37:33Z NEAR-MISS: -target on the records also applied their dependency (the health check), so phase A/B ran as one apply. No client reached Mumbai (synthetic + writes 14:34-14:37 all Singapore, 0 failures)
+2026-12-16T14:37:34Z generators stopped

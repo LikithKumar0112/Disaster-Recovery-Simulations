@@ -1,8 +1,12 @@
 zone_name = "octabyte-drlab.test"
 
-# Failover routing (SIM-1.3): Mumbai is primary, Singapore takes over
-# automatically when Mumbai's /ready health check fails.
-primary_target_dns   = "octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com"
+# After the SIM-1.3 re-test (2026-12-16): the Singapore replica was promoted and is
+# the primary; Mumbai is fenced. There is NO standby until a planned failback
+# re-creates one, so both records point at Singapore (never at the fenced Mumbai,
+# which would mean split brain). Before the re-test:
+#   primary   = octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com
+#   secondary = octabyte-dr-alb-1288712669.ap-southeast-1.elb.amazonaws.com
+primary_target_dns   = "octabyte-dr-alb-1288712669.ap-southeast-1.elb.amazonaws.com"
 secondary_target_dns = "octabyte-dr-alb-1288712669.ap-southeast-1.elb.amazonaws.com"
 
 # Was 300 s in SIM-1.1 (measured cost: up to 5 extra minutes of RTO).
