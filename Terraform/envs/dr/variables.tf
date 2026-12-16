@@ -105,6 +105,8 @@ variable "alert_email" {
   type        = string
 }
 
-
-
-
+variable "dr_app_stack_enabled" {
+  description = "Deploy the DR app tier (ALB, ECS, RDS, monitoring). false = Singapore holds only the VPC, security groups and ECR repo."
+  type        = bool
+  default     = true
+}

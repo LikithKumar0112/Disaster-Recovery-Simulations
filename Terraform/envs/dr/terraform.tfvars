@@ -25,3 +25,7 @@ db_deletion_protection   = false
 db_skip_final_snapshot   = true
 
 alert_email = "Kumar452k@gmail.com"
+
+# Scenario 1.1 (Option 1): Singapore starts "empty per runbook". The responder
+# sets this to true during the incident to rebuild the app tier from code.
+dr_app_stack_enabled = false
