@@ -21,3 +21,19 @@ variable "github_repository" {
   type        = string
   default     = "octabyte-assignment"
 }
+
+variable "budget_limits_usd" {
+  description = "Monthly cost budget limits in USD (one budget per value)"
+  type        = list(number)
+  default     = [10, 25]
+}
+
+variable "budget_alert_email" {
+  description = "Email address that receives budget alerts"
+  type        = string
+}
+
+variable "responder_trusted_role_arns" {
+  description = "IAM role ARNs allowed to assume the incident-responder role (the lab workstation)"
+  type        = list(string)
+}

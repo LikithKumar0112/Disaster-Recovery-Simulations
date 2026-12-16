@@ -1,0 +1,22 @@
+Wed Dec 16 09:21:42 UTC 2026
+api.octabyte-drlab.test. 300	IN	CNAME	octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com.
+<html>
+<head><title>503 Service Temporarily Unavailable</title></head>
+<body>
+<center><h1>503 Service Temporarily Unavailable</h1></center>
+</body>
+</html>
+
+HTTP 503 in 0.400583s
+curl: (2) no URL specified
+curl: try 'curl --help' or 'curl --manual' for more information
+-bash: http://octabyte-production-alb-381232673.ap-south-1.elb.amazonaws.com/api/items: No such file or directory
+Wed Dec 16 09:24:00 UTC 2026
+<html>
+<head><title>503 Service Temporarily Unavailable</title></head>
+<body>
+<center><h1>503 Service Temporarily Unavailable</h1></center>
+</body>
+</html>
+
+HTTP 503

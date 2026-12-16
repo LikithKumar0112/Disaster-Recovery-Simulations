@@ -36,6 +36,8 @@ module "security" {
 }
 
 module "alb" {
+  count = var.dr_app_stack_enabled ? 1 : 0
+
   source                   = "../../modules/alb"
   project                  = var.project
   environment              = var.environment
@@ -48,6 +50,8 @@ module "alb" {
 }
 
 module "rds" {
+  count = var.dr_app_stack_enabled ? 1 : 0
+
   source                = "../../modules/rds"
   project               = var.project
   environment           = var.environment
@@ -58,9 +62,12 @@ module "rds" {
   backup_retention_days = var.db_backup_retention_days
   deletion_protection   = var.db_deletion_protection
   skip_final_snapshot   = var.db_skip_final_snapshot
+  snapshot_identifier   = var.db_snapshot_identifier
 }
 
 module "ecs" {
+  count = var.dr_app_stack_enabled ? 1 : 0
+
   source                 = "../../modules/ecs"
   project                = var.project
   environment            = var.environment
@@ -70,8 +77,8 @@ module "ecs" {
   assign_public_ip       = true
   # ECS Exec is used to validate restored databases from inside the VPC.
   enable_execute_command = true
-  target_group_arn       = module.alb.target_group_arn
-  listener_arn           = module.alb.listener_arn
+  target_group_arn       = module.alb[0].target_group_arn
+  listener_arn           = module.alb[0].listener_arn
   app_image              = "${aws_ecr_repository.dr.repository_url}:dr"
   app_port               = var.app_port
   app_security_group_id  = module.security.app_sg_id
@@ -81,24 +88,46 @@ module "ecs" {
   task_cpu               = "256"
   task_memory            = "512"
   log_retention_in_days  = var.log_retention_days
-  db_address             = module.rds.db_address
-  db_port                = module.rds.db_port
-  db_name                = module.rds.db_name
-  db_secret_arn          = module.rds.master_user_secret_arn
+  db_address             = module.rds[0].db_address
+  db_port                = module.rds[0].db_port
+  db_name                = module.rds[0].db_name
+  db_secret_arn          = module.rds[0].master_user_secret_arn
 }
 
 module "monitoring" {
+  count = var.dr_app_stack_enabled ? 1 : 0
+
   source                  = "../../modules/monitoring"
   project                 = var.project
   environment             = var.environment
   region                  = var.aws_region
   alert_email             = var.alert_email
-  alb_arn_suffix          = module.alb.alb_arn_suffix
-  ecs_cluster_name        = module.ecs.cluster_name
-  ecs_service_name        = module.ecs.service_name
-  log_group_name          = module.ecs.log_group_name
-  db_instance_identifier  = module.rds.db_instance_identifier
-  target_group_arn_suffix = module.alb.target_group_arn_suffix
+  alb_arn_suffix          = module.alb[0].alb_arn_suffix
+  ecs_cluster_name        = module.ecs[0].cluster_name
+  ecs_service_name        = module.ecs[0].service_name
+  log_group_name          = module.ecs[0].log_group_name
+  db_instance_identifier  = module.rds[0].db_instance_identifier
+  target_group_arn_suffix = module.alb[0].target_group_arn_suffix
 }
 
+# The app tier became optional (count) on 2026-12-16. These blocks map the
+# existing resources to their new addresses so nothing is recreated.
+moved {
+  from = module.alb
+  to   = module.alb[0]
+}
 
+moved {
+  from = module.rds
+  to   = module.rds[0]
+}
+
+moved {
+  from = module.ecs
+  to   = module.ecs[0]
+}
+
+moved {
+  from = module.monitoring
+  to   = module.monitoring[0]
+}

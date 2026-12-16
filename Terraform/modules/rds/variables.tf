@@ -103,3 +103,9 @@ variable "apply_immediately" {
   type        = bool
   default     = false
 }
+
+variable "snapshot_identifier" {
+  description = "Create the instance by restoring this DB snapshot (ID or ARN). null = create an empty database. Changing it on an existing instance forces replacement."
+  type        = string
+  default     = null
+}

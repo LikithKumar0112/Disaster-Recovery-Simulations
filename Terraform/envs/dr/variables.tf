@@ -105,6 +105,14 @@ variable "alert_email" {
   type        = string
 }
 
+variable "dr_app_stack_enabled" {
+  description = "Deploy the DR app tier (ALB, ECS, RDS, monitoring). false = Singapore holds only the VPC, security groups and ECR repo."
+  type        = bool
+  default     = true
+}
 
-
-
+variable "db_snapshot_identifier" {
+  description = "DB snapshot in this region to restore the DR database from (null = empty database)"
+  type        = string
+  default     = null
+}

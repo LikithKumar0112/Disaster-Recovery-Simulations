@@ -25,3 +25,11 @@ db_deletion_protection   = false
 db_skip_final_snapshot   = true
 
 alert_email = "Kumar452k@gmail.com"
+
+# Scenario 1.1 (Option 1): Singapore starts "empty per runbook". The responder
+# sets this to true during the incident to rebuild the app tier from code.
+dr_app_stack_enabled = true
+
+# INCIDENT SIM-1.1: restore production data copied to Singapore before the outage
+# (data as of 2026-12-16 08:09:47.810 UTC).
+db_snapshot_identifier = "octabyte-prod-pre-incident-20261216-0809"

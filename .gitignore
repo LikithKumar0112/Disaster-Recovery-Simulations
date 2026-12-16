@@ -26,3 +26,10 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# Python virtualenvs (any name)
+venv/
+
+# Editor swap files and tool console output (duplicates of the CSV evidence)
+*.swp
+*.stdout
